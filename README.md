@@ -48,6 +48,61 @@ Generate either for any race since 2018:
 race-engineer plot --year 2024 --circuit Austria --driver VER
 ```
 
+## Separating fuel burn from tyre wear
+
+Both make lap times change over a stint, and getting this wrong invalidates everything
+downstream. A car sheds ~100 kg of fuel across a race and gets quicker as it does; fit raw lap
+times and the model concludes tyres get *faster* with age, because fuel burn outruns tyre wear.
+
+The obvious fix — subtract a fuel correction — just relocates the problem. **How much** per kg
+is circuit-specific: it scales with how much of the lap is spent accelerating, so a twisty
+circuit is far more mass-sensitive than a flat-out one. One global constant is the crudest
+possible assumption, and at a low-degradation circuit it can swamp the signal entirely.
+
+### Why you can't just regress it out
+
+Within a single stint, fuel load and tyre age are **both linear in lap number**. They are
+perfectly collinear. No regression separates them.
+
+What breaks the tie is the pit stop: **tyre age resets to zero, fuel does not.** So if a
+compound runs at two different points in the race, the pace difference at equal tyre age is
+attributable to fuel. That makes this identifiable:
+
+```
+lap_time = base[compound] + deg[compound] · tyre_age + k · fuel_kg
+```
+
+One intercept and one slope per compound, plus a single shared `k`. The compound intercepts
+absorb pace differences, the slopes absorb degradation, and `k` is identified purely by the
+resets. (Same structure as the state-space treatment in
+[arXiv:2512.00640](https://arxiv.org/abs/2512.00640), reduced to ordinary least squares.)
+
+```bash
+race-engineer analyse --year 2024 --circuit Monza --drivers NOR LEC --fit-fuel
+```
+```
+NOR: fuel effect 0.027 s/lap/kg (fitted, R²=0.75)
+LEC: fuel effect 0.030 s/lap/kg (default — design is rank-deficient)
+```
+
+Leclerc's fallback is the estimator working, not failing. He ran MEDIUM then HARD, one stint
+each — no compound repeats, so nothing separates fuel from wear. It refuses rather than
+returning a confident wrong number.
+
+### What this settled
+
+Monza fits nearly flat — degradation of +0.000 to +0.015 s/lap, every stint flagged weak. That
+left an open question: is Monza genuinely low-degradation, or is the global constant wrong
+there? Fitting the coefficient answers it. At 0.027 s/kg the degradation is still ~zero, so
+**it's the circuit, not the correction.**
+
+### It's opt-in, for a stated reason
+
+The estimator assumes **one degradation slope per compound**. Austria violates that: the two
+MEDIUM stints genuinely differ (+0.135 vs +0.199 s/lap, from track evolution), which biases the
+fit low. It's a real improvement in principle and not yet reliable enough to be the default, so
+it sits behind `--fit-fuel` until the per-stint case is handled.
+
 ## The core design constraint
 
 An LLM agent loop is far too slow to be a race engineer. Real calls are sub-second and mostly
