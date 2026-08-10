@@ -24,6 +24,23 @@ def build_parser() -> argparse.ArgumentParser:
     analyse.add_argument("--drivers", nargs="+", required=True, help="e.g. VER NOR LEC")
     analyse.add_argument("--session", default="R")
 
+    strat = sub.add_parser(
+        "strategy", help="Strategy findings from fitted data (no LLM, no API key needed)"
+    )
+    strat.add_argument("--year", type=int, required=True)
+    strat.add_argument("--circuit", required=True)
+    strat.add_argument("--drivers", nargs="+", required=True)
+    strat.add_argument("--session", default="R")
+
+    plot = sub.add_parser("plot", help="Save a degradation chart as PNG (no API key needed)")
+    plot.add_argument("--year", type=int, required=True)
+    plot.add_argument("--circuit", required=True)
+    plot.add_argument("--driver", required=True)
+    plot.add_argument("--session", default="R")
+    plot.add_argument(
+        "--out", default=None, help="Output path (default: ./plots/<race>_<driver>.png)"
+    )
+
     ask_p = sub.add_parser("ask", help="Put a question to the race engineer (needs an API key)")
     ask_p.add_argument("question")
     ask_p.add_argument("--year", type=int, required=True)
@@ -94,6 +111,36 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "analyse":
         _, text = _report(args.year, args.circuit, args.drivers, args.session)
         print(text)
+        return 0
+
+    if args.command == "strategy":
+        from ai_race_engineer.analysis import analyse_driver
+        from ai_race_engineer.data.session import load_session
+        from ai_race_engineer.strategy_report import build_report
+
+        session = load_session(args.year, args.circuit, args.session)
+        report, _ = _report(args.year, args.circuit, args.drivers, args.session)
+        analyses = [analyse_driver(session, d) for d in args.drivers]
+        print(build_report(report, analyses))
+        return 0
+
+    if args.command == "plot":
+        from pathlib import Path
+
+        from ai_race_engineer.analysis import analyse_driver
+        from ai_race_engineer.data.session import clean_laps_for_driver, load_session
+        from ai_race_engineer.plotting import plot_degradation
+
+        session = load_session(args.year, args.circuit, args.session)
+        clean = clean_laps_for_driver(session, args.driver)
+        analysis = analyse_driver(session, args.driver)
+        out = Path(args.out or f"plots/{args.year}_{args.circuit}_{args.driver}.png")
+        title = (
+            f"{args.driver} — {args.year} {args.circuit} GP, "
+            "fuel-corrected pace with fitted degradation"
+        )
+        path = plot_degradation(clean, analysis, title, out)
+        print(f"saved {path}")
         return 0
 
     if args.command == "ask":

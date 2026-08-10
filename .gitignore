@@ -27,3 +27,6 @@ data/processed/
 .DS_Store
 .idea/
 .vscode/
+
+# Generated charts
+plots/
