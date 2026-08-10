@@ -7,6 +7,28 @@ Built on [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) f
 and [MCP](https://modelcontextprotocol.io/) for the tool surface, over
 [FastF1](https://docs.fastf1.dev/) telemetry.
 
+![Verstappen's fuel-corrected pace across four stints at the 2024 Austrian GP, with fitted degradation lines](plots/2024_Austria_VER.png)
+
+Every point is a real, cleaned, fuel-corrected lap. Every line is the model fitted to it.
+
+Three things are worth noticing:
+
+- **The HARD line is shallower than the MEDIUM lines** (+0.100 vs +0.135 s/lap). That ordering
+  is nowhere in the code — it falls out of the fit, and it's the evidence the lap cleaning and
+  fuel correction are working.
+- **The gaps between stints** are the pit stops, plus every lap thrown out as unrepresentative:
+  safety car, in-laps, out-laps, timing glitches. 8 of VER's 71 laps didn't survive.
+- **The dashed red line slopes downward**, which is physically nonsense — tyres don't get faster
+  as they age. That's a 5-lap end-of-race stint, and the system flags it as a weak fit (R²=0.31)
+  rather than reporting it as a finding. Knowing when the data can't support an answer is the
+  hard half of this problem.
+
+Generate it for any race since 2018:
+
+```bash
+race-engineer plot --year 2024 --circuit Austria --driver VER
+```
+
 ## The core design constraint
 
 An LLM agent loop is far too slow to be a race engineer. Real calls are sub-second and mostly
@@ -30,17 +52,18 @@ There are **zero LLM calls on the critical path**. The model supplies judgment, 
 
 ## Graph shape
 
-Specialist nodes behind a router, mirroring how a real pit wall divides work:
-
 ```
-              ┌─→ strategist   undercut/overcut, pit windows, Monte Carlo
-router ───────┼─→ tyre_model   degradation curves, compound crossover
-              ├─→ rival_watch  gap deltas, threat detection
-              └─→ radio        compress everything into ONE terse call
+START → strategist ⇄ tools → radio → END
 ```
 
-`radio` is the only node that speaks to the driver. Its entire job is compression: a race
-engineer says *"Box, box, undercut Norris"* — not three paragraphs.
+`strategist` loops against 7 MCP tools until it stops asking for them, then everything funnels
+through `radio` — so the driver hears exactly one message per cycle, however much analysis
+happened. `radio` is the only node that speaks to the driver, and its entire job is compression:
+a race engineer says *"Box, box, undercut Norris"*, not three paragraphs.
+
+Routing between the two is a plain function, not a model call. It's decidable from state, so the
+round trip bought nothing. The original design had an LLM router picking between four
+specialists; dropping it removed a failure mode and a few hundred milliseconds.
 
 ## It works on real races
 
