@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets
+.env
+.env.local
+
+# FastF1 cache (large; regenerated on demand)
+cache/
+.fastf1_cache/
+
+# Data artifacts
+data/raw/
+data/processed/
+*.parquet
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
