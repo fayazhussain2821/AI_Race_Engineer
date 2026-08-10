@@ -1,0 +1,239 @@
+"""FastF1 session loading and lap cleaning.
+
+This module is where accuracy is won or lost. A degradation fit over *raw* lap times is
+worse than useless — it will confidently report that tyres get faster, because fuel burn
+outruns tyre wear. Three things have to happen first:
+
+1. Drop laps that aren't representative (safety car, VSC, yellows, in/out laps, errors).
+2. Correct for fuel burn (~0.03 s/lap/kg).
+3. Track tyre age within each stint.
+
+Everything downstream assumes this module did its job.
+"""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from ai_race_engineer.config import settings
+from ai_race_engineer.models.fuel import DEFAULT_FUEL_EFFECT_S_PER_KG, fuel_corrected_lap_time
+
+# F1 cars start a race with up to 110 kg of fuel.
+RACE_START_FUEL_KG = 110.0
+
+# FastF1 track status codes. "1" is the only one that means racing normally.
+TRACK_STATUS_CLEAR = "1"
+
+
+@dataclass(frozen=True)
+class Stint:
+    """One stint on one set of tyres."""
+
+    driver: str
+    stint_number: int
+    compound: str
+    start_lap: int
+    end_lap: int
+    n_laps: int
+
+    @property
+    def label(self) -> str:
+        return f"Stint {self.stint_number} ({self.compound}, laps {self.start_lap}-{self.end_lap})"
+
+
+@dataclass(frozen=True)
+class CleanLaps:
+    """Cleaned, fuel-corrected laps for one driver, ready to fit."""
+
+    driver: str
+    lap_numbers: np.ndarray
+    tyre_ages: np.ndarray
+    raw_times_s: np.ndarray
+    corrected_times_s: np.ndarray
+    compounds: list[str]
+    n_dropped: int
+
+    def __len__(self) -> int:
+        return len(self.lap_numbers)
+
+    def for_stint(self, stint: Stint) -> "CleanLaps":
+        """Subset to a single stint."""
+        mask = (self.lap_numbers >= stint.start_lap) & (self.lap_numbers <= stint.end_lap)
+        return CleanLaps(
+            driver=self.driver,
+            lap_numbers=self.lap_numbers[mask],
+            tyre_ages=self.tyre_ages[mask],
+            raw_times_s=self.raw_times_s[mask],
+            corrected_times_s=self.corrected_times_s[mask],
+            compounds=[c for c, m in zip(self.compounds, mask, strict=True) if m],
+            n_dropped=0,
+        )
+
+
+def _enable_cache(cache_dir: Path | None = None) -> None:
+    """Point FastF1 at an on-disk cache.
+
+    Without this every run re-downloads the session, which is slow and will get you
+    rate-limited by the timing service.
+    """
+    import fastf1
+
+    path = cache_dir or settings.fastf1_cache_dir
+    path.mkdir(parents=True, exist_ok=True)
+    fastf1.Cache.enable_cache(str(path))
+
+
+def load_session(
+    year: int,
+    circuit: str,
+    session_type: str = "R",
+    with_telemetry: bool = False,
+    cache_dir: Path | None = None,
+):
+    """Load an F1 session.
+
+    Args:
+        year: Season. FastF1 telemetry coverage begins in 2018.
+        circuit: Event name, e.g. "Austria", "Monza", or a round number.
+        session_type: "R", "Q", "S", "FP1", "FP2", "FP3".
+        with_telemetry: Load full car telemetry. Much slower and not needed for
+            strategy work — laps and stints are enough.
+        cache_dir: Override the cache location.
+
+    Returns:
+        A loaded ``fastf1.core.Session``.
+    """
+    import fastf1
+
+    _enable_cache(cache_dir)
+    session = fastf1.get_session(year, circuit, session_type)
+    session.load(laps=True, telemetry=with_telemetry, weather=True, messages=True)
+    return session
+
+
+def _driver_laps(session, driver: str) -> pd.DataFrame:
+    """Laps for one driver, tolerant of FastF1's API rename across 3.x."""
+    laps = session.laps
+    if hasattr(laps, "pick_drivers"):
+        return laps.pick_drivers(driver)
+    return laps.pick_driver(driver)  # FastF1 < 3.4
+
+
+def get_stints(session, driver: str) -> list[Stint]:
+    """Extract stints for one driver: compound, lap range, length."""
+    laps = _driver_laps(session, driver)
+    if laps.empty:
+        raise ValueError(f"no laps found for driver {driver!r}")
+
+    stints: list[Stint] = []
+    grouped = laps.groupby("Stint")
+
+    for stint_number, group in grouped:
+        compound = group["Compound"].iloc[0]
+        if pd.isna(compound):
+            compound = "UNKNOWN"
+        start = int(group["LapNumber"].min())
+        end = int(group["LapNumber"].max())
+        stints.append(
+            Stint(
+                driver=driver,
+                stint_number=int(stint_number),
+                compound=str(compound),
+                start_lap=start,
+                end_lap=end,
+                n_laps=len(group),
+            )
+        )
+
+    return sorted(stints, key=lambda s: s.start_lap)
+
+
+def clean_laps_for_driver(
+    session,
+    driver: str,
+    fuel_effect_s_per_kg: float = DEFAULT_FUEL_EFFECT_S_PER_KG,
+    start_fuel_kg: float = RACE_START_FUEL_KG,
+) -> CleanLaps:
+    """Clean and fuel-correct a driver's laps.
+
+    Dropped: in-laps, out-laps, laps under any non-green track status, laps FastF1 flags
+    as inaccurate, and laps with no recorded time.
+
+    Fuel load is modelled as a linear burn from ``start_fuel_kg`` to zero across the
+    scheduled race distance. That's an approximation — real consumption varies with
+    lifting, safety cars and engine modes — but it removes the first-order effect, which
+    is what matters for a degradation fit.
+    """
+    laps = _driver_laps(session, driver).copy()
+    if laps.empty:
+        raise ValueError(f"no laps found for driver {driver!r}")
+
+    n_before = len(laps)
+    total_laps = int(laps["LapNumber"].max())
+
+    # Drop laps with no time recorded.
+    laps = laps[laps["LapTime"].notna()]
+
+    # Drop in-laps and out-laps: both are dominated by the pit lane, not tyre pace.
+    laps = laps[laps["PitInTime"].isna() & laps["PitOutTime"].isna()]
+
+    # Green-flag running only. Anything else is a different race.
+    if "TrackStatus" in laps.columns:
+        laps = laps[laps["TrackStatus"].astype(str) == TRACK_STATUS_CLEAR]
+
+    # FastF1's own accuracy flag catches timing glitches and partial laps.
+    if "IsAccurate" in laps.columns:
+        laps = laps[laps["IsAccurate"]]
+
+    if laps.empty:
+        raise ValueError(
+            f"every lap for {driver!r} was filtered out — likely a heavily "
+            "safety-car-affected race, or the driver retired early"
+        )
+
+    lap_numbers = laps["LapNumber"].to_numpy(dtype=float)
+    raw_times = laps["LapTime"].dt.total_seconds().to_numpy(dtype=float)
+
+    # Tyre age. FastF1 gives TyreLife directly; fall back to lap-within-stint.
+    if "TyreLife" in laps.columns and laps["TyreLife"].notna().all():
+        tyre_ages = laps["TyreLife"].to_numpy(dtype=float)
+    else:
+        tyre_ages = laps.groupby("Stint").cumcount().to_numpy(dtype=float)
+
+    consumption = start_fuel_kg / max(total_laps, 1)
+    fuel_remaining = np.maximum(start_fuel_kg - consumption * lap_numbers, 0.0)
+    corrected = np.array(
+        [
+            fuel_corrected_lap_time(t, f, fuel_effect_s_per_kg)
+            for t, f in zip(raw_times, fuel_remaining, strict=True)
+        ]
+    )
+
+    compounds = [str(c) for c in laps["Compound"].fillna("UNKNOWN")]
+
+    return CleanLaps(
+        driver=driver,
+        lap_numbers=lap_numbers,
+        tyre_ages=tyre_ages,
+        raw_times_s=raw_times,
+        corrected_times_s=corrected,
+        compounds=compounds,
+        n_dropped=n_before - len(laps),
+    )
+
+
+def session_summary(session) -> dict:
+    """Compact session metadata for the agent's context."""
+    event = session.event
+    return {
+        "year": int(event["EventDate"].year),
+        "event_name": str(event["EventName"]),
+        "circuit": str(event["Location"]),
+        "session_type": str(session.name),
+        "total_laps": int(session.laps["LapNumber"].max()) if not session.laps.empty else 0,
+        "drivers": sorted(session.laps["Driver"].unique().tolist())
+        if not session.laps.empty
+        else [],
+    }
