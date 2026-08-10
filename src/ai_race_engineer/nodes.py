@@ -1,65 +1,69 @@
 """LangGraph nodes.
 
-Phase 3. The signatures and the routing contract are fixed here so the graph shape can
-be reviewed before the model calls are wired in.
+Two LLM nodes with distinct jobs and distinct models:
 
-Every node takes ``RaceState`` and returns a partial state update.
+- ``strategist`` reasons, and may call MCP tools in a loop. Expensive model, high effort.
+- ``radio`` compresses the result into one call. Cheap model, hard style contract.
+
+Routing between them is deterministic — a rule, not a model call. There is no reason to
+spend a round trip asking an LLM which specialist to use when the state already says.
 """
 
-from typing import Literal
+from typing import Annotated, Literal, TypedDict
 
-from ai_race_engineer.state import RaceState
+from langgraph.graph.message import add_messages
 
-Route = Literal["strategist", "tyre_model", "rival_watch", "radio"]
+STRATEGIST_SYSTEM_PROMPT = """\
+You are a Formula 1 race strategist on the pit wall.
+
+You have tools for real timing data: stint history, fitted tyre degradation, undercut
+simulation and pit-window optimisation. Use them. Never estimate a number you could look up,
+and never invent one.
+
+Every fitted degradation figure comes with an R² and a `trusted` flag. A fit with R² below
+0.5, or one built on fewer than ~8 clean laps, is describing noise. Say so rather than
+building a recommendation on it — "not enough clean laps to call this" is a valid answer and
+a useful one.
+
+Work in this order:
+1. Establish what the data actually says (tool calls).
+2. State the decision and the margin, in seconds.
+3. Name the main risk to the call.
+
+Be concrete. "Undercut works by 1.8s if he stays out two more laps" beats "the undercut
+looks promising".
+"""
 
 RADIO_SYSTEM_PROMPT = """\
-You are a Formula 1 race engineer on the pit wall, speaking to your driver over team radio.
+You are a Formula 1 race engineer speaking to your driver over team radio.
+
+Rewrite the strategist's analysis as a single radio call.
 
 Rules, in priority order:
 1. One sentence. Never two.
 2. No preamble, no hedging, no explanation unless the driver asked a question.
-3. Lead with the instruction, then the reason only if it changes what they do.
-4. Use the register real engineers use: "Box, box, undercut Norris." Not "I'd recommend
-   we consider pitting on this lap in order to undercut Norris."
-5. If there is nothing worth saying, say nothing.
+3. Lead with the instruction. Add the reason only if it changes what they do.
+4. Use the register real engineers use: "Box, box, undercut Norris." Not "I'd recommend we
+   consider pitting on this lap in order to undercut Norris."
+5. If the analysis is inconclusive, say that plainly: "Staying out, data's not clear yet."
 
 The driver is at 300 km/h. Every word costs them attention.
+Output the radio call only — no quotes, no preamble, nothing else.
 """
 
 
-def router(state: RaceState) -> dict:
-    """Classify the situation and pick a specialist. Cheap model, low effort."""
-    raise NotImplementedError("Phase 3")
+class EngineerState(TypedDict):
+    """State for one advisory cycle."""
+
+    messages: Annotated[list, add_messages]
+    race_context: str  # formatted analysis, injected before the strategist runs
+    alerts: list[str]  # from the deterministic fast loop
+    radio_call: str
 
 
-def route_condition(state: RaceState) -> Route:
-    """Conditional edge: read the router's decision off the state."""
-    raise NotImplementedError("Phase 3")
-
-
-def strategist(state: RaceState) -> dict:
-    """Pit windows, undercut/overcut, rival response modelling.
-
-    Calls the strategy MCP server for every number. It reasons about the output; it does
-    not invent figures.
-    """
-    raise NotImplementedError("Phase 3")
-
-
-def tyre_model(state: RaceState) -> dict:
-    """Refresh the degradation fit from clean laps. No LLM — a node only for uniformity."""
-    raise NotImplementedError("Phase 3")
-
-
-def rival_watch(state: RaceState) -> dict:
-    """Gap deltas, threat and opportunity detection."""
-    raise NotImplementedError("Phase 3")
-
-
-def radio(state: RaceState) -> dict:
-    """Compress everything into one terse call.
-
-    The only node the driver hears. Its constraint is severity, not intelligence — see
-    ``RADIO_SYSTEM_PROMPT``.
-    """
-    raise NotImplementedError("Phase 3")
+def should_continue(state: EngineerState) -> Literal["tools", "radio"]:
+    """Deterministic edge: loop back to tools while the strategist is still calling them."""
+    last = state["messages"][-1]
+    if getattr(last, "tool_calls", None):
+        return "tools"
+    return "radio"

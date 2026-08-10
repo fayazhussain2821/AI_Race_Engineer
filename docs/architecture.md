@@ -83,8 +83,8 @@ a latency disaster. The fast loop reads telemetry directly.
 
 Why MCP rather than plain LangChain tools? Three concrete payoffs:
 
-1. The servers run standalone in Claude Desktop or Claude Code, which makes debugging the tool
-   layer independent of debugging the graph.
+1. The servers run standalone in any MCP client, which makes debugging the tool layer
+   independent of debugging the graph.
 2. They're testable in isolation — the strategy server has no LLM in it at all, so it can be
    unit-tested against known races.
 3. Swapping `f1-data` for an `iracing-data` server later (Phase 7) requires no graph changes.

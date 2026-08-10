@@ -1,7 +1,7 @@
 """F1 data MCP server over FastF1.
 
-Phase 1 target. Stubbed here so the tool surface is agreed before the plumbing is
-written — the tool schema is the part that determines whether the agent works.
+Every tool here is deterministic — no LLM, no invention. The agent reasons about what
+these return; it does not make numbers up.
 
 Run directly:
     uv run python -m ai_race_engineer.mcp_servers.f1_data
@@ -9,41 +9,76 @@ Run directly:
 
 from mcp.server.fastmcp import FastMCP
 
+from ai_race_engineer.analysis import analyse_driver, race_report
+from ai_race_engineer.data.session import get_stints, load_session, session_summary
+
 mcp = FastMCP("f1-data")
 
+# Loading a session takes seconds even warm, so keep them around.
+_session_cache: dict[tuple[int, str, str], object] = {}
+
+
+def _get(year: int, circuit: str, session_type: str = "R"):
+    key = (year, circuit.lower(), session_type.upper())
+    if key not in _session_cache:
+        _session_cache[key] = load_session(year, circuit, session_type)
+    return _session_cache[key]
+
 
 @mcp.tool()
-def get_session(year: int, circuit: str, session_type: str = "R") -> dict:
-    """Load an F1 session and return its metadata.
+def get_session_info(year: int, circuit: str, session_type: str = "R") -> dict:
+    """Load an F1 session and return its metadata and driver list.
 
     Args:
-        year: Season, 2018 or later (FastF1 telemetry coverage starts in 2018).
-        circuit: Circuit or event name, e.g. "Austria".
-        session_type: "R", "Q", "S", "FP1", "FP2", "FP3".
+        year: Season, 2018 or later (FastF1 coverage starts in 2018).
+        circuit: Event or location name, e.g. "Austria", "Monza".
+        session_type: "R" race, "Q" qualifying, "S" sprint, "FP1"/"FP2"/"FP3".
     """
-    raise NotImplementedError("Phase 1: wire up fastf1.get_session with an on-disk cache")
+    return session_summary(_get(year, circuit, session_type))
 
 
 @mcp.tool()
-def get_stints(year: int, circuit: str, driver: str) -> dict:
-    """Per-stint compound, tyre age, and lap range for one driver."""
-    raise NotImplementedError("Phase 1")
+def get_driver_stints(year: int, circuit: str, driver: str, session_type: str = "R") -> dict:
+    """Per-stint compound, lap range and length for one driver.
 
-
-@mcp.tool()
-def get_clean_laps(year: int, circuit: str, driver: str) -> dict:
-    """Fuel-corrected lap times with SC/VSC/in/out/traffic laps removed.
-
-    This is the single most accuracy-critical tool in the project — every degradation
-    fit downstream depends on the cleaning being right.
+    Args:
+        driver: Three-letter code, e.g. "VER", "NOR", "LEC".
     """
-    raise NotImplementedError("Phase 1")
+    stints = get_stints(_get(year, circuit, session_type), driver)
+    return {
+        "driver": driver,
+        "stints": [
+            {
+                "stint_number": s.stint_number,
+                "compound": s.compound,
+                "start_lap": s.start_lap,
+                "end_lap": s.end_lap,
+                "n_laps": s.n_laps,
+            }
+            for s in stints
+        ],
+    }
 
 
 @mcp.tool()
-def compare_drivers(year: int, circuit: str, driver_a: str, driver_b: str) -> dict:
-    """Lap-by-lap delta between two drivers, split into pace and fuel components."""
-    raise NotImplementedError("Phase 1")
+def get_degradation(year: int, circuit: str, driver: str, session_type: str = "R") -> dict:
+    """Fitted tyre degradation per stint for one driver.
+
+    Lap times are cleaned (safety car, VSC, in/out and inaccurate laps removed) and
+    fuel-corrected before fitting. Each stint reports an R² and a ``trusted`` flag —
+    a low-R² fit is describing noise, not degradation, and should not drive a decision.
+    """
+    return analyse_driver(_get(year, circuit, session_type), driver).to_dict()
+
+
+@mcp.tool()
+def compare_drivers(year: int, circuit: str, drivers: list[str], session_type: str = "R") -> dict:
+    """Stint-by-stint degradation comparison across several drivers.
+
+    Args:
+        drivers: Three-letter codes, e.g. ["VER", "NOR", "LEC"].
+    """
+    return race_report(_get(year, circuit, session_type), drivers)
 
 
 def main() -> None:

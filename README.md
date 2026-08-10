@@ -42,23 +42,69 @@ router ───────┼─→ tyre_model   degradation curves, compound 
 `radio` is the only node that speaks to the driver. Its entire job is compression: a race
 engineer says *"Box, box, undercut Norris"* — not three paragraphs.
 
-## Status
+## It works on real races
 
-Early scaffold. See [ROADMAP.md](ROADMAP.md) for the build order and
-[docs/architecture.md](docs/architecture.md) for the design in full.
+```
+$ race-engineer analyse --year 2024 --circuit Austria --drivers VER NOR
+
+2024 Austrian Grand Prix — Race, 71 laps
+
+VER: 63 clean laps (8 dropped as unrepresentative)
+  Stint 1 MEDIUM    laps  1-23  deg +0.135 s/lap  base 66.34s  R²=0.98
+  Stint 2 HARD      laps 24-51  deg +0.100 s/lap  base 67.09s  R²=0.89
+  Stint 3 MEDIUM    laps 52-64  deg +0.199 s/lap  base 66.82s  R²=0.68
+  Stint 4 SOFT      laps 65-71  deg -0.553 s/lap  base 73.19s  R²=0.31  ⚠ weak fit — indicative only
+
+NOR: 58 clean laps (6 dropped as unrepresentative)
+  Stint 1 MEDIUM    laps  1-23  deg +0.117 s/lap  base 66.82s  R²=0.87
+  Stint 2 HARD      laps 24-51  deg +0.097 s/lap  base 67.32s  R²=0.93
+  Stint 3 MEDIUM    laps 52-64  deg +0.238 s/lap  base 67.32s  R²=0.72
+```
+
+The HARD compound degrading slower than the MEDIUM isn't hard-coded — it falls out of the fit.
+That ordering is the evidence the lap cleaning and fuel correction are working.
+
+Stints flagged ⚠ have an R² too low to trust. A 5-lap end-of-race stint fits noise, and the
+system says so rather than reporting a confident wrong number.
 
 ## Setup
 
 ```bash
 uv sync
-cp .env.example .env      # add your ANTHROPIC_API_KEY
+cp .env.example .env      # add ANTHROPIC_API_KEY — only needed for the agent
 ```
 
 ## Usage
 
 ```bash
-uv run race-engineer --help
+# Degradation analysis — no LLM, no API key
+race-engineer analyse --year 2024 --circuit Austria --drivers VER NOR
+
+# Ask the engineer — needs ANTHROPIC_API_KEY
+race-engineer ask "Box now for the hard, or stay out?" \
+    --year 2024 --circuit Austria --drivers VER NOR
+
+# Run either MCP server standalone (works in any MCP client)
+race-engineer serve-data
+race-engineer serve-strategy
 ```
+
+**On Kaggle:** open [`notebooks/kaggle_demo.ipynb`](notebooks/kaggle_demo.ipynb). Set
+**Internet → On**, add `ANTHROPIC_API_KEY` under **Add-ons → Secrets**, and set the accelerator
+to **None** — this is all CPU work.
+
+## Status
+
+| Phase | State |
+|---|---|
+| 1. Data layer — FastF1 loading, lap cleaning, fuel correction | ✅ Working on real races |
+| 2. Strategy engine — degradation, crossover, undercut, pit window | ✅ 35 tests passing |
+| 3. Agent layer — LangGraph + 7 MCP tools | ✅ End to end |
+| 4. Evaluation harness — replay and score the calls | ⬜ Next, and the one that matters |
+| 5–7. Live timing, voice, sim racing | ⬜ |
+
+See [ROADMAP.md](ROADMAP.md) for detail and [docs/architecture.md](docs/architecture.md) for
+the design.
 
 ## Development
 
