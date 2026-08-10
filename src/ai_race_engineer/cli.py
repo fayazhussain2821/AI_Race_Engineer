@@ -37,6 +37,36 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _explain_api_error(exc: Exception) -> str:
+    """Turn a provider error into something actionable.
+
+    A 40-line traceback is a poor way to learn that an account needs topping up.
+    """
+    text = str(exc)
+
+    if "credit balance is too low" in text or "insufficient_quota" in text:
+        return (
+            "error: the API account has no credits.\n\n"
+            "  Add credits at https://platform.claude.com/settings/billing\n\n"
+            "  The analysis layer needs no credits at all — try:\n"
+            "    race-engineer analyse --year 2024 --circuit Austria --drivers VER NOR"
+        )
+    if "authentication_error" in text or "invalid x-api-key" in text:
+        return (
+            "error: the API key was rejected.\n\n"
+            "  Check ANTHROPIC_API_KEY in .env — it should start with 'sk-ant-' "
+            "and have no quotes or trailing spaces."
+        )
+    if "rate_limit" in text:
+        return "error: rate limited by the API. Wait a moment and retry."
+    if "not_found_error" in text or "model:" in text:
+        return (
+            f"error: the model was rejected — {text}\n\n"
+            "  Check STRATEGIST_MODEL and RADIO_MODEL in .env."
+        )
+    return f"error: {type(exc).__name__}: {text}"
+
+
 def _report(year: int, circuit: str, drivers: list[str], session_type: str) -> tuple[dict, str]:
     from ai_race_engineer.analysis import format_report, race_report
     from ai_race_engineer.data.session import load_session
@@ -74,6 +104,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             result = asyncio.run(ask(args.question, race_context=context))
         except RuntimeError as exc:  # missing API key
             print(f"error: {exc}", file=sys.stderr)
+            return 1
+        except Exception as exc:  # noqa: BLE001 — surface API failures readably
+            print(_explain_api_error(exc), file=sys.stderr)
             return 1
 
         if result["tool_calls"]:
