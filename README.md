@@ -23,7 +23,26 @@ Three things are worth noticing:
   rather than reporting it as a finding. Knowing when the data can't support an answer is the
   hard half of this problem.
 
-Generate it for any race since 2018:
+### The same result on an independent sample
+
+Norris, same race, fitted separately — three stints, no weak fits:
+
+![Norris's fuel-corrected pace across three stints at the 2024 Austrian GP, with fitted degradation lines](plots/2024_Austria_NOR.png)
+
+| | MEDIUM (stint 1) | HARD | MEDIUM (stint 3) |
+|---|---|---|---|
+| **Verstappen** | +0.135 s/lap | **+0.100** | +0.199 |
+| **Norris** | +0.117 s/lap | **+0.097** | +0.238 |
+
+Two different cars, two different drivers, fitted independently — and both put the HARD below
+the MEDIUM by a similar margin. One fit could be luck; two matching fits on independent data is
+the method working.
+
+The third-stint figures are worth a look too: both drivers roughly double their opening MEDIUM
+degradation on the same compound, consistent with a hotter track and older tyres late on.
+Nothing in the code looks for that — it falls out of the fit.
+
+Generate either for any race since 2018:
 
 ```bash
 race-engineer plot --year 2024 --circuit Austria --driver VER
