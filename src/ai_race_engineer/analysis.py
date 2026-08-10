@@ -102,9 +102,15 @@ def analyse_stint(stint: Stint, clean: CleanLaps) -> StintAnalysis:
     return analysis
 
 
-def analyse_driver(session, driver: str) -> DriverAnalysis:
-    """Fit every stint for one driver."""
-    clean = clean_laps_for_driver(session, driver)
+def analyse_driver(session, driver: str, clean: CleanLaps | None = None) -> DriverAnalysis:
+    """Fit every stint for one driver.
+
+    Args:
+        clean: Pre-cleaned laps. Pass these in when the caller needs non-default
+            cleaning (e.g. a fitted fuel effect); otherwise they are built here.
+    """
+    if clean is None:
+        clean = clean_laps_for_driver(session, driver)
     stints = get_stints(session, driver)
 
     return DriverAnalysis(

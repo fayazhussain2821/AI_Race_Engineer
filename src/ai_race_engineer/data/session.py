@@ -19,6 +19,7 @@ import pandas as pd
 
 from ai_race_engineer.config import settings
 from ai_race_engineer.models.fuel import DEFAULT_FUEL_EFFECT_S_PER_KG, fuel_corrected_lap_time
+from ai_race_engineer.models.fuel_effect import FuelEstimate, estimate_fuel_effect
 
 # F1 cars start a race with up to 110 kg of fuel.
 RACE_START_FUEL_KG = 110.0
@@ -54,6 +55,8 @@ class CleanLaps:
     corrected_times_s: np.ndarray
     compounds: list[str]
     n_dropped: int
+    fuel_remaining_kg: np.ndarray | None = None
+    fuel_estimate: "FuelEstimate | None" = None
 
     def __len__(self) -> int:
         return len(self.lap_numbers)
@@ -67,6 +70,10 @@ class CleanLaps:
             tyre_ages=self.tyre_ages[mask],
             raw_times_s=self.raw_times_s[mask],
             corrected_times_s=self.corrected_times_s[mask],
+            fuel_remaining_kg=(
+                self.fuel_remaining_kg[mask] if self.fuel_remaining_kg is not None else None
+            ),
+            fuel_estimate=self.fuel_estimate,
             compounds=[c for c, m in zip(self.compounds, mask, strict=True) if m],
             n_dropped=0,
         )
@@ -153,8 +160,9 @@ def get_stints(session, driver: str) -> list[Stint]:
 def clean_laps_for_driver(
     session,
     driver: str,
-    fuel_effect_s_per_kg: float = DEFAULT_FUEL_EFFECT_S_PER_KG,
+    fuel_effect_s_per_kg: float | None = None,
     start_fuel_kg: float = RACE_START_FUEL_KG,
+    fit_fuel_effect: bool = False,
 ) -> CleanLaps:
     """Clean and fuel-correct a driver's laps.
 
@@ -204,14 +212,31 @@ def clean_laps_for_driver(
 
     consumption = start_fuel_kg / max(total_laps, 1)
     fuel_remaining = np.maximum(start_fuel_kg - consumption * lap_numbers, 0.0)
+
+    compounds = [str(c) for c in laps["Compound"].fillna("UNKNOWN")]
+
+    # Fuel effect. The default is a single global constant; `fit_fuel_effect` estimates
+    # it from this driver's own race instead (see models/fuel_effect.py).
+    #
+    # Fitting is opt-in rather than default because the estimator assumes ONE degradation
+    # slope per compound, and that is violated whenever the same compound is run twice
+    # under different track conditions — which biases the estimate. It is a real
+    # improvement in principle and not yet reliable enough to be the default.
+    estimate = None
+    if fuel_effect_s_per_kg is not None:
+        effect = fuel_effect_s_per_kg
+    elif fit_fuel_effect:
+        estimate = estimate_fuel_effect(raw_times, tyre_ages, fuel_remaining, compounds)
+        effect = estimate.s_per_kg
+    else:
+        effect = DEFAULT_FUEL_EFFECT_S_PER_KG
+
     corrected = np.array(
         [
-            fuel_corrected_lap_time(t, f, fuel_effect_s_per_kg)
+            fuel_corrected_lap_time(t, f, effect)
             for t, f in zip(raw_times, fuel_remaining, strict=True)
         ]
     )
-
-    compounds = [str(c) for c in laps["Compound"].fillna("UNKNOWN")]
 
     return CleanLaps(
         driver=driver,
@@ -221,6 +246,8 @@ def clean_laps_for_driver(
         corrected_times_s=corrected,
         compounds=compounds,
         n_dropped=n_before - len(laps),
+        fuel_remaining_kg=fuel_remaining,
+        fuel_estimate=estimate,
     )
 
 

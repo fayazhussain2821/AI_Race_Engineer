@@ -23,6 +23,12 @@ def build_parser() -> argparse.ArgumentParser:
     analyse.add_argument("--circuit", required=True)
     analyse.add_argument("--drivers", nargs="+", required=True, help="e.g. VER NOR LEC")
     analyse.add_argument("--session", default="R")
+    analyse.add_argument(
+        "--fit-fuel",
+        action="store_true",
+        help="Estimate the fuel effect from this race instead of the global constant "
+        "(experimental — see models/fuel_effect.py)",
+    )
 
     strat = sub.add_parser(
         "strategy", help="Strategy findings from fitted data (no LLM, no API key needed)"
@@ -109,6 +115,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "analyse":
+        if getattr(args, "fit_fuel", False):
+            from ai_race_engineer.analysis import analyse_driver, format_report
+            from ai_race_engineer.data.session import (
+                clean_laps_for_driver,
+                load_session,
+                session_summary,
+            )
+
+            session = load_session(args.year, args.circuit, args.session)
+            drivers = {}
+            for d in args.drivers:
+                clean = clean_laps_for_driver(session, d, fit_fuel_effect=True)
+                drivers[d] = analyse_driver(session, d, clean=clean).to_dict()
+                print(f"{d}: fuel effect {clean.fuel_estimate.label}")
+            print()
+            print(format_report({"session": session_summary(session), "drivers": drivers}))
+            return 0
+
         _, text = _report(args.year, args.circuit, args.drivers, args.session)
         print(text)
         return 0
