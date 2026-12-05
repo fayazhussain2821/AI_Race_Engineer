@@ -73,7 +73,9 @@ def simulate_undercut(
 ) -> dict:
     """Model an undercut: we box now, the rival boxes a few laps later.
 
-    Returns the net gain in seconds. Positive means we emerge ahead.
+    Returns the net gain in seconds once both have stopped. Positive means we emerge
+    ahead. ``rival_must_stay_out_laps`` says how long the rival would have to stay out
+    for it to work (0 = it already works, null = not within 20 laps).
     """
     result = undercut_delta(
         our_fresh=_fit(our_fresh_base_s, our_fresh_deg_s_per_lap),
@@ -86,7 +88,7 @@ def simulate_undercut(
     return {
         "net_gain_s": round(result.net_gain_s, 3),
         "works": result.works,
-        "laps_to_clear": result.laps_to_clear,
+        "rival_must_stay_out_laps": result.rival_must_stay_out_laps,
     }
 
 

@@ -178,8 +178,12 @@ def undercut_finding(
             + (
                 "puts us ahead on track."
                 if result.works
-                else f"leaves us behind; we would need {result.laps_to_clear} laps of "
-                "pace advantage to clear."
+                else (
+                    f"leaves us behind; it works only if {defender.driver} stays out "
+                    f"{result.rival_must_stay_out_laps} laps."
+                    if result.rival_must_stay_out_laps
+                    else "leaves us behind, however long they stay out."
+                )
             )
         ),
         evidence=(
