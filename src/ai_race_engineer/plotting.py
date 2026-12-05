@@ -84,7 +84,7 @@ def plot_degradation(
             )
             if stint.trusted:
                 ax.annotate(
-                    f"{stint.deg_rate_s_per_lap:+.3f} s/lap",
+                    f"{stint.deg_rate_s_per_lap:+.3f} ±{stint.deg_ci95_s_per_lap or 0:.3f} s/lap",
                     xy=(laps[-1], fit.predicted_lap_time(ages[-1])),
                     xytext=(6, 0),
                     textcoords="offset points",

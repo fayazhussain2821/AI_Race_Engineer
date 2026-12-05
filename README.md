@@ -1,7 +1,7 @@
 # AI Race Engineer
 
 An AI race engineer for Formula 1: reads telemetry, models tyre degradation, evaluates pit
-strategy, and delivers calls the way a real engineer would — short, timely, and grounded in data.
+strategy, and delivers calls the way a real engineer would - short, timely, and grounded in data.
 
 Built on [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) for orchestration
 and [MCP](https://modelcontextprotocol.io/) for the tool surface, over
@@ -9,38 +9,42 @@ and [MCP](https://modelcontextprotocol.io/) for the tool surface, over
 
 ![Verstappen's fuel-corrected pace across four stints at the 2024 Austrian GP, with fitted degradation lines](plots/2024_Austria_VER.png)
 
-Every point is a real, cleaned, fuel-corrected lap. Every line is the model fitted to it.
+Every point is a real, cleaned, fuel-corrected lap. Every line is the model fitted to it, and
+every degradation rate comes with a 95% confidence interval.
 
 Three things are worth noticing:
 
-- **The HARD line is shallower than the MEDIUM lines** (+0.100 vs +0.135 s/lap). That ordering
-  is nowhere in the code — it falls out of the fit, and it's the evidence the lap cleaning and
-  fuel correction are working.
+- **The HARD line is shallower than the opening MEDIUM line** (+0.100 ±0.015 vs +0.135 ±0.010
+  s/lap, intervals not overlapping). That ordering is nowhere in the code - it falls out of the
+  fit, and it's the evidence the lap cleaning and fuel correction are working.
 - **The gaps between stints** are the pit stops, plus every lap thrown out as unrepresentative:
   safety car, in-laps, out-laps, timing glitches. 8 of VER's 71 laps didn't survive.
-- **The dashed red line slopes downward**, which is physically nonsense — tyres don't get faster
-  as they age. That's a 5-lap end-of-race stint, and the system flags it as a weak fit (R²=0.31)
-  rather than reporting it as a finding. Knowing when the data can't support an answer is the
-  hard half of this problem.
+- **The dashed red line slopes downward**, which is physically nonsense - tyres don't get faster
+  as they age. That's a 5-lap end-of-race stint, and its interval is ±1.5 s/lap: the data is
+  consistent with almost anything. The system flags it as a weak fit rather than reporting it as
+  a finding. Knowing when the data can't support an answer is the hard half of this problem.
 
 ### The same result on an independent sample
 
-Norris, same race, fitted separately — three stints, no weak fits:
+Norris, same race, fitted separately:
 
 ![Norris's fuel-corrected pace across three stints at the 2024 Austrian GP, with fitted degradation lines](plots/2024_Austria_NOR.png)
 
-| | MEDIUM (stint 1) | HARD | MEDIUM (stint 3) |
+| s/lap, ±95% interval | MEDIUM (stint 1) | HARD | MEDIUM (stint 3) |
 |---|---|---|---|
-| **Verstappen** | +0.135 s/lap | **+0.100** | +0.199 |
-| **Norris** | +0.117 s/lap | **+0.097** | +0.238 |
+| **Verstappen** | +0.135 ±0.010 | **+0.100 ±0.015** | +0.199 ±0.103 ⚠ |
+| **Norris** | +0.117 ±0.022 | **+0.097 ±0.011** | +0.238 ±0.111 ⚠ |
 
-Two different cars, two different drivers, fitted independently — and both put the HARD below
-the MEDIUM by a similar margin. One fit could be luck; two matching fits on independent data is
-the method working.
+Two different cars, two different drivers, fitted independently - and both put the HARD below
+the MEDIUM by a similar margin. For Verstappen the intervals do not overlap. For Norris they do,
+so his fit on its own does not establish the ordering; it agrees in direction, which is
+supporting evidence rather than a second proof.
 
-The third-stint figures are worth a look too: both drivers roughly double their opening MEDIUM
-degradation on the same compound, consistent with a hotter track and older tyres late on.
-Nothing in the code looks for that — it falls out of the fit.
+The third stint is where the intervals earn their keep. Both drivers appear to degrade faster
+on their second MEDIUM set, which would fit a hotter track and older tyres late on. But those
+are 13-lap stints with intervals of about ±0.10 s/lap: the data cannot tell "roughly double"
+from "about the same". Under the previous R²-based rule both fits were reported as trusted, and
+an earlier version of this README claimed the doubling as a finding. It isn't one.
 
 Generate either for any race since 2018:
 
@@ -54,7 +58,7 @@ Both make lap times change over a stint, and getting this wrong invalidates ever
 downstream. A car sheds ~100 kg of fuel across a race and gets quicker as it does; fit raw lap
 times and the model concludes tyres get *faster* with age, because fuel burn outruns tyre wear.
 
-The obvious fix — subtract a fuel correction — just relocates the problem. **How much** per kg
+The obvious fix - subtract a fuel correction - just relocates the problem. **How much** per kg
 is circuit-specific: it scales with how much of the lap is spent accelerating, so a twisty
 circuit is far more mass-sensitive than a flat-out one. One global constant is the crudest
 possible assumption, and at a low-degradation circuit it can swamp the signal entirely.
@@ -82,25 +86,40 @@ race-engineer analyse --year 2024 --circuit Monza --drivers NOR LEC --fit-fuel
 ```
 ```
 NOR: fuel effect 0.027 s/lap/kg (fitted, R²=0.75)
-LEC: fuel effect 0.030 s/lap/kg (default — design is rank-deficient)
+LEC: fuel effect 0.030 s/lap/kg (default - design is rank-deficient)
 ```
 
 Leclerc's fallback is the estimator working, not failing. He ran MEDIUM then HARD, one stint
-each — no compound repeats, so nothing separates fuel from wear. It refuses rather than
+each - no compound repeats, so nothing separates fuel from wear. It refuses rather than
 returning a confident wrong number.
 
-### What this settled
+### What this does and doesn't settle
 
-Monza fits nearly flat — degradation of +0.000 to +0.015 s/lap, every stint flagged weak. That
-left an open question: is Monza genuinely low-degradation, or is the global constant wrong
-there? Fitting the coefficient answers it. At 0.027 s/kg the degradation is still ~zero, so
-**it's the circuit, not the correction.**
+An earlier version of this README concluded that Monza is a genuinely low-degradation circuit:
+its fits came out nearly flat and were flagged weak, and fitting the fuel coefficient did not
+change that. Confidence intervals undo most of that conclusion:
+
+```
+$ race-engineer analyse --year 2024 --circuit Monza --drivers NOR LEC
+
+NOR  Stint 1 MEDIUM  laps  1-14  deg +0.021 ±0.064 s/lap  ⚠ weak fit
+     Stint 2 HARD    laps 15-32  deg +0.008 ±0.071 s/lap  ⚠ weak fit
+     Stint 3 HARD    laps 33-53  deg +0.006 ±0.049 s/lap
+LEC  Stint 1 MEDIUM  laps  1-15  deg +0.082 ±0.072 s/lap  ⚠ weak fit
+     Stint 2 HARD    laps 16-53  deg +0.054 ±0.007 s/lap
+```
+
+Norris's stints are not *precisely flat*, they are *imprecise*: an interval of ±0.07 s/lap
+cannot tell zero degradation from a normal 0.07. Leclerc's 38-lap HARD stint, the one long
+clean run in the data, degrades at a clearly non-zero +0.054 s/lap. So the honest statement is
+narrower: Monza lap times are noisy enough that short stints say little, and the one stint long
+enough to measure shows ordinary degradation.
 
 ### It's opt-in, for a stated reason
 
-The estimator assumes **one degradation slope per compound**. Austria violates that: the two
-MEDIUM stints genuinely differ (+0.135 vs +0.199 s/lap, from track evolution), which biases the
-fit low. It's a real improvement in principle and not yet reliable enough to be the default, so
+The estimator assumes **one degradation slope per compound**. Austria may violate that: the two
+MEDIUM stints fit at +0.135 and +0.199 s/lap. The second is too uncertain (±0.10) to prove they
+differ, but if they do, for instance from track evolution, the shared slope biases the fit low. It's a real improvement in principle and not yet reliable enough to be the default, so
 it sits behind `--fit-fuel` until the per-stint case is handled.
 
 ## The core design constraint
@@ -118,7 +137,7 @@ reflexive. So the system is split by timescale:
 ┌────────────────────▼───────────────────────────────────┐
 │  SLOW LOOP (LangGraph + LLM)                           │
 │  strategy reasoning, undercut math, debriefs, Q&A      │
-│  Latency budget: 2–30 s                                │
+│  Latency budget: 2-30 s                                │
 └────────────────────────────────────────────────────────┘
 ```
 
@@ -131,7 +150,7 @@ START → strategist ⇄ tools → radio → END
 ```
 
 `strategist` loops against 7 MCP tools until it stops asking for them, then everything funnels
-through `radio` — so the driver hears exactly one message per cycle, however much analysis
+through `radio` - so the driver hears exactly one message per cycle, however much analysis
 happened. `radio` is the only node that speaks to the driver, and its entire job is compression:
 a race engineer says *"Box, box, undercut Norris"*, not three paragraphs.
 
@@ -144,40 +163,47 @@ specialists; dropping it removed a failure mode and a few hundred milliseconds.
 ```
 $ race-engineer analyse --year 2024 --circuit Austria --drivers VER NOR
 
-2024 Austrian Grand Prix — Race, 71 laps
+2024 Austrian Grand Prix - Race, 71 laps
 
 VER: 63 clean laps (8 dropped as unrepresentative)
-  Stint 1 MEDIUM    laps  1-23  deg +0.135 s/lap  base 66.34s  R²=0.98
-  Stint 2 HARD      laps 24-51  deg +0.100 s/lap  base 67.09s  R²=0.89
-  Stint 3 MEDIUM    laps 52-64  deg +0.199 s/lap  base 66.82s  R²=0.68
-  Stint 4 SOFT      laps 65-71  deg -0.553 s/lap  base 73.19s  R²=0.31  ⚠ weak fit — indicative only
+  Stint 1 MEDIUM    laps  1-23  deg +0.135 ±0.010 s/lap  base 66.34s  R²=0.98
+  Stint 2 HARD      laps 24-51  deg +0.100 ±0.015 s/lap  base 67.09s  R²=0.89
+  Stint 3 MEDIUM    laps 52-64  deg +0.199 ±0.103 s/lap  base 66.82s  R²=0.68  ⚠ weak fit
+  Stint 4 SOFT      laps 65-71  deg -0.553 ±1.510 s/lap  base 73.19s  R²=0.31  ⚠ weak fit
 
 NOR: 58 clean laps (6 dropped as unrepresentative)
-  Stint 1 MEDIUM    laps  1-23  deg +0.117 s/lap  base 66.82s  R²=0.87
-  Stint 2 HARD      laps 24-51  deg +0.097 s/lap  base 67.32s  R²=0.93
-  Stint 3 MEDIUM    laps 52-64  deg +0.238 s/lap  base 67.32s  R²=0.72
+  Stint 1 MEDIUM    laps  1-23  deg +0.117 ±0.022 s/lap  base 66.82s  R²=0.87
+  Stint 2 HARD      laps 24-51  deg +0.097 ±0.011 s/lap  base 67.32s  R²=0.93
+  Stint 3 MEDIUM    laps 52-64  deg +0.238 ±0.111 s/lap  base 67.32s  R²=0.72  ⚠ weak fit
 ```
 
-The HARD compound degrading slower than the MEDIUM isn't hard-coded — it falls out of the fit.
+The HARD compound degrading slower than the MEDIUM isn't hard-coded - it falls out of the fit.
 That ordering is the evidence the lap cleaning and fuel correction are working.
 
-Stints flagged ⚠ have an R² too low to trust. A 5-lap end-of-race stint fits noise, and the
-system says so rather than reporting a confident wrong number.
+Stints flagged ⚠ have a degradation rate known only to within more than ±0.05 s/lap (95%
+interval), too loose to base a call on. A 5-lap end-of-race stint fits noise, and the system says
+so rather than reporting a confident wrong number.
+
+**Why an interval and not R².** Trust used to mean R² ≥ 0.5. R² measures how much of the
+lap-time variation the slope explains, so a genuinely flat stint scores low however precisely
+its slope is known, while a short stint can score well by luck. The interval answers the
+question that matters for a strategy call: how sure are we about the degradation rate? The
+switch flagged both third-stint MEDIUM fits above, which R² had passed.
 
 ## Setup
 
 ```bash
 uv sync
-cp .env.example .env      # add ANTHROPIC_API_KEY — only needed for the agent
+cp .env.example .env      # add ANTHROPIC_API_KEY - only needed for the agent
 ```
 
 ## Usage
 
 ```bash
-# Degradation analysis — no LLM, no API key
+# Degradation analysis - no LLM, no API key
 race-engineer analyse --year 2024 --circuit Austria --drivers VER NOR
 
-# Ask the engineer — needs ANTHROPIC_API_KEY
+# Ask the engineer - needs ANTHROPIC_API_KEY
 race-engineer ask "Box now for the hard, or stay out?" \
     --year 2024 --circuit Austria --drivers VER NOR
 
@@ -188,17 +214,17 @@ race-engineer serve-strategy
 
 **On Kaggle:** open [`notebooks/kaggle_demo.ipynb`](notebooks/kaggle_demo.ipynb). Set
 **Internet → On**, add `ANTHROPIC_API_KEY` under **Add-ons → Secrets**, and set the accelerator
-to **None** — this is all CPU work.
+to **None** - this is all CPU work.
 
 ## Status
 
 | Phase | State |
 |---|---|
-| 1. Data layer — FastF1 loading, lap cleaning, fuel correction | ✅ Working on real races |
-| 2. Strategy engine — degradation, crossover, undercut, pit window | ✅ 35 tests passing |
-| 3. Agent layer — LangGraph + 7 MCP tools | ✅ End to end |
-| 4. Evaluation harness — replay and score the calls | ⬜ Next, and the one that matters |
-| 5–7. Live timing, voice, sim racing | ⬜ |
+| 1. Data layer - FastF1 loading, lap cleaning, fuel correction | ✅ Working on real races |
+| 2. Strategy engine - degradation, crossover, undercut, pit window | ✅ Unit-tested (`uv run pytest`) |
+| 3. Agent layer - LangGraph + 7 MCP tools | ✅ End to end |
+| 4. Evaluation harness - replay and score the calls | ⬜ Next, and the one that matters |
+| 5-7. Live timing, voice, sim racing | ⬜ |
 
 See [ROADMAP.md](ROADMAP.md) for detail and [docs/architecture.md](docs/architecture.md) for
 the design.

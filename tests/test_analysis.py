@@ -6,7 +6,11 @@ The FastF1 integration is covered by `race-engineer analyse` against a real sess
 
 import numpy as np
 
-from ai_race_engineer.analysis import MIN_TRUSTWORTHY_R2, analyse_stint, format_report
+from ai_race_engineer.analysis import (
+    MAX_TRUSTED_DEG_CI95_S_PER_LAP,
+    analyse_stint,
+    format_report,
+)
 from ai_race_engineer.data.session import CleanLaps, Stint
 
 
@@ -57,9 +61,40 @@ def test_noisy_stint_is_flagged_untrusted():
     """A fit that's describing noise must not be presented as a finding."""
     analysis = analyse_stint(make_stint(), make_clean_laps(deg=0.001, noise=1.5, seed=3))
 
-    assert analysis.r_squared < MIN_TRUSTWORTHY_R2
+    assert analysis.deg_ci95_s_per_lap > MAX_TRUSTED_DEG_CI95_S_PER_LAP
     assert not analysis.trusted
     assert "weak fit" in analysis.note
+
+
+def test_flat_but_precise_stint_is_trusted():
+    """Monza's case: barely any degradation, measured precisely. That is a finding.
+
+    Under the old R² rule this was rejected as noise — little variation to explain
+    means a low R², however tightly the slope is pinned down.
+    """
+    analysis = analyse_stint(make_stint(), make_clean_laps(deg=0.002, noise=0.05, seed=1))
+
+    assert analysis.r_squared < 0.5
+    assert analysis.deg_ci95_s_per_lap < MAX_TRUSTED_DEG_CI95_S_PER_LAP
+    assert analysis.trusted
+
+
+def test_short_noisy_stint_is_untrusted_even_with_a_dramatic_slope():
+    """The Austria end-of-race case: 5 laps, a big negative slope, a huge interval."""
+    analysis = analyse_stint(
+        make_stint(end_lap=5), make_clean_laps(n=5, deg=-0.5, noise=0.8, seed=2)
+    )
+
+    assert not analysis.trusted
+    assert "weak fit" in analysis.note
+
+
+def test_negative_but_uncertain_slope_is_not_called_negative():
+    """Slightly negative with an interval spanning zero: flat, not 'tyres got faster'."""
+    analysis = analyse_stint(make_stint(), make_clean_laps(deg=-0.001, noise=0.05, seed=4))
+
+    assert analysis.trusted
+    assert "negative" not in analysis.note
 
 
 def test_negative_degradation_is_flagged():

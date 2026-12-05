@@ -5,11 +5,19 @@ default: with ~15-30 clean laps per stint, a quadratic mostly fits noise. Quadra
 available for stints long enough to show a genuine cliff.
 
 This is a least-squares curve fit — milliseconds on CPU. No training, no GPU.
+
+Every fit carries a 95% confidence interval on the degradation rate. That interval, not
+R², is what says whether a fit can be trusted. R² measures how much of the lap-time
+variation the slope explains — so on a genuinely flat stint (Monza) it is low even when
+the slope is pinned down precisely, and a perfectly good "this stint barely degraded"
+result gets thrown away. The interval answers the question that actually matters: how
+sure are we about the degradation rate?
 """
 
 from dataclasses import dataclass
 
 import numpy as np
+from scipy import stats
 
 MIN_LAPS_FOR_FIT = 5
 
@@ -23,6 +31,16 @@ class DegradationFit:
     curvature_s_per_lap2: float  # 0.0 for a linear fit
     r_squared: float
     n_laps: int
+    deg_std_err_s_per_lap: float = 0.0  # standard error of the degradation rate
+    deg_ci95_s_per_lap: float = 0.0  # half-width of its 95% confidence interval
+
+    @property
+    def deg_ci95_range(self) -> tuple[float, float]:
+        """(low, high) 95% interval on the degradation rate."""
+        return (
+            self.deg_rate_s_per_lap - self.deg_ci95_s_per_lap,
+            self.deg_rate_s_per_lap + self.deg_ci95_s_per_lap,
+        )
 
     def predicted_lap_time(self, tyre_age_laps: float) -> float:
         """Modelled lap time at a given tyre age."""
@@ -65,18 +83,28 @@ def fit_degradation(
         )
 
     degree = 2 if quadratic else 1
-    coeffs = np.polyfit(ages, times, degree)
+    # Columns [1, age] or [1, age, age²], so the coefficient covariance comes out directly.
+    design = np.vander(ages, degree + 1, increasing=True)
+    if np.linalg.matrix_rank(design) < design.shape[1]:
+        raise ValueError("tyre ages do not vary enough to fit a degradation rate")
+    coeffs, *_ = np.linalg.lstsq(design, times, rcond=None)
 
-    residuals = times - np.polyval(coeffs, ages)
+    residuals = times - design @ coeffs
     ss_res = float(np.sum(residuals**2))
     ss_tot = float(np.sum((times - times.mean()) ** 2))
     r_squared = 1.0 - ss_res / ss_tot if ss_tot > 0 else 0.0
 
-    if quadratic:
-        curvature, slope, intercept = coeffs
-    else:
-        curvature = 0.0
-        slope, intercept = coeffs
+    # Standard error of the slope: residual variance scaled by how spread out the ages
+    # are. Few laps or noisy laps -> wide interval. Student's t, not 1.96: with 5-15 laps
+    # the normal approximation is noticeably too confident.
+    dof = len(ages) - design.shape[1]
+    residual_variance = ss_res / dof
+    covariance = residual_variance * np.linalg.inv(design.T @ design)
+    slope_se = float(np.sqrt(max(covariance[1, 1], 0.0)))
+    ci95 = float(stats.t.ppf(0.975, dof)) * slope_se
+
+    intercept, slope = float(coeffs[0]), float(coeffs[1])
+    curvature = float(coeffs[2]) if quadratic else 0.0
 
     return DegradationFit(
         base_pace_s=float(intercept),
@@ -84,6 +112,8 @@ def fit_degradation(
         curvature_s_per_lap2=float(curvature),
         r_squared=float(r_squared),
         n_laps=len(ages),
+        deg_std_err_s_per_lap=slope_se,
+        deg_ci95_s_per_lap=ci95,
     )
 
 
