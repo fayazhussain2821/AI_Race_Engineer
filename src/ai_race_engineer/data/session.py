@@ -157,6 +157,25 @@ def get_stints(session, driver: str) -> list[Stint]:
     return sorted(stints, key=lambda s: s.start_lap)
 
 
+def race_distance_laps(session) -> int:
+    """Scheduled race distance in laps, the same for every driver.
+
+    FastF1 exposes it as ``session.total_laps``. Older versions and some sessions lack it;
+    then the most laps anyone completed (the winner's count) is the best available proxy.
+    Never a single driver's own lap count: a car that retires on lap 40 of 70 did not burn
+    its whole fuel load by lap 40.
+    """
+    scheduled = getattr(session, "total_laps", None)
+    try:
+        if scheduled is not None and int(scheduled) > 0:
+            return int(scheduled)
+    except (TypeError, ValueError):
+        pass
+    if session.laps.empty:
+        raise ValueError("session has no laps, so its race distance is unknown")
+    return int(session.laps["LapNumber"].max())
+
+
 def clean_laps_for_driver(
     session,
     driver: str,
@@ -179,7 +198,12 @@ def clean_laps_for_driver(
         raise ValueError(f"no laps found for driver {driver!r}")
 
     n_before = len(laps)
-    total_laps = int(laps["LapNumber"].max())
+    total_laps = race_distance_laps(session)
+
+    # Lap-within-stint, counted BEFORE any lap is dropped. Counting after filtering would
+    # make a stint with dropped laps look younger than it is: the lap after a safety car
+    # would get the age of the safety-car lap. 1-based, to match FastF1's TyreLife.
+    laps["_age_in_stint"] = laps.groupby("Stint").cumcount() + 1
 
     # Drop laps with no time recorded.
     laps = laps[laps["LapTime"].notna()]
@@ -204,11 +228,12 @@ def clean_laps_for_driver(
     lap_numbers = laps["LapNumber"].to_numpy(dtype=float)
     raw_times = laps["LapTime"].dt.total_seconds().to_numpy(dtype=float)
 
-    # Tyre age. FastF1 gives TyreLife directly; fall back to lap-within-stint.
+    # Tyre age. FastF1 gives TyreLife directly (it also knows when a set was used before);
+    # fall back to lap-within-stint, counted above on the unfiltered laps.
     if "TyreLife" in laps.columns and laps["TyreLife"].notna().all():
         tyre_ages = laps["TyreLife"].to_numpy(dtype=float)
     else:
-        tyre_ages = laps.groupby("Stint").cumcount().to_numpy(dtype=float)
+        tyre_ages = laps["_age_in_stint"].to_numpy(dtype=float)
 
     consumption = start_fuel_kg / max(total_laps, 1)
     fuel_remaining = np.maximum(start_fuel_kg - consumption * lap_numbers, 0.0)
