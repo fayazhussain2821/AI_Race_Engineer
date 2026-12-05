@@ -13,13 +13,53 @@ from ai_race_engineer.models.tyre import DegradationFit
 DEFAULT_PIT_LOSS_S = 22.0
 
 
+# How far ahead to look when asking "how long would the rival have to stay out?".
+MAX_UNDERCUT_WINDOW_LAPS = 20
+
+
 @dataclass(frozen=True)
 class UndercutResult:
     """Outcome of attempting an undercut against a rival."""
 
-    net_gain_s: float  # positive = undercut works
+    net_gain_s: float  # positive = we come out ahead once both have stopped
     works: bool
-    laps_to_clear: int  # laps of fresh-tyre advantage needed to emerge ahead
+    # How many laps the rival would have to stay out for the undercut to work:
+    # 0 if it already works, None if it would not work within MAX_UNDERCUT_WINDOW_LAPS.
+    rival_must_stay_out_laps: int | None
+
+
+def _undercut_gain(
+    our_fresh: DegradationFit,
+    rival_current: DegradationFit,
+    rival_fresh: DegradationFit,
+    rival_tyre_age: int,
+    gap_to_rival_s: float,
+    pit_loss_s: float,
+    out_lap_penalty_s: float,
+    laps_before_rival_stops: int,
+) -> float:
+    """Net time gained once both cars have stopped. Positive means we emerge ahead.
+
+    Compare both cars over the same window: the ``n`` laps until the rival stops, plus
+    the rival's out lap. Both cars pay a pit stop and a cold out lap inside that window,
+    so those terms cancel; they are written out so that cancellation is visible rather
+    than assumed. What is left is the undercut itself: ``n`` laps of fresh tyres against
+    old ones, minus the gap we started behind.
+    """
+    n = laps_before_rival_stops
+
+    # Us: box now, then n + 1 laps on fresh tyres (ages 0..n).
+    our_time = pit_loss_s + out_lap_penalty_s + our_fresh.cumulative_time(n + 1)
+
+    # Rival: n more laps on worn tyres, then their own stop and out lap on fresh tyres.
+    rival_time = (
+        rival_current.cumulative_time(n, start_age=rival_tyre_age)
+        + pit_loss_s
+        + out_lap_penalty_s
+        + rival_fresh.predicted_lap_time(0)
+    )
+
+    return rival_time - our_time - gap_to_rival_s
 
 
 def undercut_delta(
@@ -30,6 +70,7 @@ def undercut_delta(
     pit_loss_s: float = DEFAULT_PIT_LOSS_S,
     out_lap_penalty_s: float = 1.5,
     laps_before_rival_stops: int = 2,
+    rival_fresh: DegradationFit | None = None,
 ) -> UndercutResult:
     """Model an undercut: we stop now, the rival stops ``laps_before_rival_stops`` later.
 
@@ -38,30 +79,50 @@ def undercut_delta(
         rival_current: The rival's current-stint fit.
         rival_tyre_age: How old the rival's tyres are now.
         gap_to_rival_s: Our gap to them. Positive means they are ahead of us.
-        pit_loss_s: Circuit pit lane loss.
-        out_lap_penalty_s: Cold-tyre penalty on the out lap.
-        laps_before_rival_stops: How long they stay out after we box.
+        pit_loss_s: Circuit pit lane loss. Paid by both cars, so it cancels.
+        out_lap_penalty_s: Cold-tyre penalty on the out lap. Also paid by both.
+        laps_before_rival_stops: How long they stay out after we box. At least 1.
+        rival_fresh: The compound the rival switches to. Defaults to ours.
 
     Returns:
-        Net gain in seconds. Positive means we emerge ahead.
+        Net gain in seconds once both have stopped (positive means we emerge ahead),
+        and how long the rival would need to stay out for it to work.
     """
-    our_time = pit_loss_s + out_lap_penalty_s + our_fresh.cumulative_time(laps_before_rival_stops)
-    rival_time = rival_current.cumulative_time(laps_before_rival_stops, start_age=rival_tyre_age)
+    if laps_before_rival_stops < 1:
+        raise ValueError(
+            "laps_before_rival_stops must be at least 1 — otherwise it is not an undercut"
+        )
+    rival_fresh = rival_fresh or our_fresh
 
-    net_gain = rival_time - our_time - gap_to_rival_s
+    def gain(n: int) -> float:
+        return _undercut_gain(
+            our_fresh,
+            rival_current,
+            rival_fresh,
+            rival_tyre_age,
+            gap_to_rival_s,
+            pit_loss_s,
+            out_lap_penalty_s,
+            n,
+        )
 
-    # How many laps of pace advantage would close the remaining deficit.
-    per_lap_advantage = rival_current.predicted_lap_time(
-        rival_tyre_age
-    ) - our_fresh.predicted_lap_time(0)
-    laps_to_clear = (
-        int(abs(net_gain) / per_lap_advantage) + 1 if per_lap_advantage > 0 and net_gain < 0 else 0
-    )
+    net_gain = gain(laps_before_rival_stops)
+    if net_gain > 0:
+        must_stay_out: int | None = 0
+    else:
+        must_stay_out = next(
+            (
+                n
+                for n in range(laps_before_rival_stops + 1, MAX_UNDERCUT_WINDOW_LAPS + 1)
+                if gain(n) > 0
+            ),
+            None,
+        )
 
     return UndercutResult(
         net_gain_s=net_gain,
         works=net_gain > 0,
-        laps_to_clear=laps_to_clear,
+        rival_must_stay_out_laps=must_stay_out,
     )
 
 
