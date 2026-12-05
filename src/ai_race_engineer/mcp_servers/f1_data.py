@@ -65,8 +65,9 @@ def get_degradation(year: int, circuit: str, driver: str, session_type: str = "R
     """Fitted tyre degradation per stint for one driver.
 
     Lap times are cleaned (safety car, VSC, in/out and inaccurate laps removed) and
-    fuel-corrected before fitting. Each stint reports an R² and a ``trusted`` flag —
-    a low-R² fit is describing noise, not degradation, and should not drive a decision.
+    fuel-corrected before fitting. Each stint reports a 95% interval on its degradation
+    rate (``deg_ci95_s_per_lap``) and a ``trusted`` flag — a rate known only to within more
+    than ±0.05 s/lap is too uncertain to drive a decision.
     """
     return analyse_driver(_get(year, circuit, session_type), driver).to_dict()
 

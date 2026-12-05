@@ -29,13 +29,13 @@ def test_undercut_works_against_badly_worn_rival_with_a_real_pit_loss():
 
 
 def test_pit_loss_cancels_because_both_cars_stop():
-    kwargs = dict(
-        our_fresh=fit(90.0, 0.05),
-        rival_current=fit(90.0, 0.10),
-        rival_tyre_age=20,
-        gap_to_rival_s=1.0,
-        laps_before_rival_stops=2,
-    )
+    kwargs = {
+        "our_fresh": fit(90.0, 0.05),
+        "rival_current": fit(90.0, 0.10),
+        "rival_tyre_age": 20,
+        "gap_to_rival_s": 1.0,
+        "laps_before_rival_stops": 2,
+    }
     gains = {undercut_delta(pit_loss_s=p, **kwargs).net_gain_s for p in (2.0, 22.0, 30.0)}
     assert len({round(g, 9) for g in gains}) == 1
 
@@ -73,12 +73,12 @@ def test_undercut_fails_against_fresh_tyres_and_a_big_gap():
 
 def test_reports_how_long_the_rival_must_stay_out():
     """Not enough after 1 lap, but the worn tyres cost more every lap they stay out."""
-    kwargs = dict(
-        our_fresh=fit(90.0, 0.05),
-        rival_current=fit(90.0, 0.10),
-        rival_tyre_age=10,
-        gap_to_rival_s=2.5,
-    )
+    kwargs = {
+        "our_fresh": fit(90.0, 0.05),
+        "rival_current": fit(90.0, 0.10),
+        "rival_tyre_age": 10,
+        "gap_to_rival_s": 2.5,
+    }
     one_lap = undercut_delta(laps_before_rival_stops=1, **kwargs)
     assert not one_lap.works
     needed = one_lap.rival_must_stay_out_laps
@@ -111,13 +111,13 @@ def test_undercut_needs_the_rival_to_stay_out_at_least_one_lap():
 
 
 def test_bigger_gap_makes_the_undercut_harder():
-    kwargs = dict(
-        our_fresh=fit(90.0, 0.05),
-        rival_current=fit(90.0, 0.10),
-        rival_tyre_age=20,
-        pit_loss_s=20.0,
-        laps_before_rival_stops=2,
-    )
+    kwargs = {
+        "our_fresh": fit(90.0, 0.05),
+        "rival_current": fit(90.0, 0.10),
+        "rival_tyre_age": 20,
+        "pit_loss_s": 20.0,
+        "laps_before_rival_stops": 2,
+    }
     close = undercut_delta(gap_to_rival_s=1.0, **kwargs)
     far = undercut_delta(gap_to_rival_s=10.0, **kwargs)
 
@@ -137,7 +137,12 @@ def test_optimal_stop_is_within_the_race():
 
 
 def test_heavy_degradation_brings_the_stop_forward():
-    common = dict(fresh_fit=fit(90.0, 0.05), current_lap=10, total_laps=50, current_tyre_age=10)
+    common = {
+        "fresh_fit": fit(90.0, 0.05),
+        "current_lap": 10,
+        "total_laps": 50,
+        "current_tyre_age": 10,
+    }
 
     mild_lap, _ = optimal_stop_lap(current_fit=fit(90.0, 0.06), **common)
     severe_lap, _ = optimal_stop_lap(current_fit=fit(90.0, 0.40), **common)
