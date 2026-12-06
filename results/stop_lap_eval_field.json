@@ -8,83 +8,82 @@
     ],
     "decision_after_laps": 15,
     "tolerance_laps": 2,
-    "fresh_tyre_model": "driver's actual next stint (upper bound: uses future data)",
+    "fresh_tyre_model": "field: laps the field has run up to the decision lap (real time)",
     "baseline": "stop halfway through the remaining race"
   },
   "summary": [
     {
       "group": "all stops",
       "stops": 115,
-      "evaluated": 40,
+      "evaluated": 50,
       "skipped": {
         "stopped before the decision lap": 34,
         "current-stint fit not trusted at the decision lap": 30,
-        "no trusted fit for the next compound": 11
+        "field fit for the next compound not trusted": 1
       },
       "engine": {
-        "hit_rate": 0.35,
+        "hit_rate": 0.14,
         "hit_rate_ci95": [
-          0.2,
-          0.5
+          0.06,
+          0.24
         ],
-        "mean_abs_error_laps": 8.0,
-        "mean_signed_error_laps": 7.9
+        "mean_abs_error_laps": 8.9,
+        "mean_signed_error_laps": 5.5
       },
       "baseline": {
-        "hit_rate": 0.025,
+        "hit_rate": 0.02,
         "hit_rate_ci95": [
           0.0,
-          0.075
+          0.06
         ],
-        "mean_abs_error_laps": 14.7,
-        "mean_signed_error_laps": 14.7
+        "mean_abs_error_laps": 13.2,
+        "mean_signed_error_laps": 13.2
       }
     },
     {
       "group": "final stops",
       "stops": 59,
-      "evaluated": 22,
+      "evaluated": 29,
       "skipped": {
         "current-stint fit not trusted at the decision lap": 21,
-        "no trusted fit for the next compound": 8,
-        "stopped before the decision lap": 8
+        "stopped before the decision lap": 8,
+        "field fit for the next compound not trusted": 1
       },
       "engine": {
-        "hit_rate": 0.636,
+        "hit_rate": 0.207,
         "hit_rate_ci95": [
-          0.409,
-          0.818
+          0.069,
+          0.345
         ],
-        "mean_abs_error_laps": 2.9,
-        "mean_signed_error_laps": 2.7
+        "mean_abs_error_laps": 5.6,
+        "mean_signed_error_laps": 0.3
       },
       "baseline": {
-        "hit_rate": 0.045,
+        "hit_rate": 0.034,
         "hit_rate_ci95": [
           0.0,
-          0.136
+          0.103
         ],
-        "mean_abs_error_laps": 9.8,
-        "mean_signed_error_laps": 9.8
+        "mean_abs_error_laps": 8.6,
+        "mean_signed_error_laps": 8.6
       }
     },
     {
       "group": "earlier stops",
       "stops": 56,
-      "evaluated": 18,
+      "evaluated": 21,
       "skipped": {
         "stopped before the decision lap": 26,
-        "current-stint fit not trusted at the decision lap": 9,
-        "no trusted fit for the next compound": 3
+        "current-stint fit not trusted at the decision lap": 9
       },
       "engine": {
-        "hit_rate": 0.0,
+        "hit_rate": 0.048,
         "hit_rate_ci95": [
           0.0,
-          0.0
+          0.143
         ],
-        "mean_abs_error_laps": 14.3,
-        "mean_signed_error_laps": 14.3
+        "mean_abs_error_laps": 13.4,
+        "mean_signed_error_laps": 12.6
       },
       "baseline": {
         "hit_rate": 0.0,
@@ -92,8 +91,8 @@
           0.0,
           0.0
         ],
-        "mean_abs_error_laps": 20.6,
-        "mean_signed_error_laps": 20.6
+        "mean_abs_error_laps": 19.5,
+        "mean_signed_error_laps": 19.5
       }
     }
   ],
@@ -125,14 +124,14 @@
       "actual_stop_lap": 39,
       "is_final_stop": true,
       "decision_lap": 28,
-      "predicted_stop_lap": 44,
+      "predicted_stop_lap": 45,
       "predicted_range": [
-        34,
-        57
+        37,
+        54
       ],
       "baseline_stop_lap": 49,
       "skipped": null,
-      "error_laps": 5,
+      "error_laps": 6,
       "baseline_error_laps": 10
     },
     {
@@ -164,8 +163,8 @@
       "decision_lap": 27,
       "predicted_stop_lap": 46,
       "predicted_range": [
-        37,
-        55
+        40,
+        54
       ],
       "baseline_stop_lap": 49,
       "skipped": null,
@@ -199,14 +198,14 @@
       "actual_stop_lap": 19,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 43,
+      "predicted_stop_lap": 52,
       "predicted_range": [
-        28,
-        68
+        36,
+        70
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 24,
+      "error_laps": 33,
       "baseline_error_laps": 24
     },
     {
@@ -219,14 +218,14 @@
       "actual_stop_lap": 42,
       "is_final_stop": true,
       "decision_lap": 35,
-      "predicted_stop_lap": 53,
+      "predicted_stop_lap": 52,
       "predicted_range": [
-        39,
-        64
+        46,
+        59
       ],
       "baseline_stop_lap": 53,
       "skipped": null,
-      "error_laps": 11,
+      "error_laps": 10,
       "baseline_error_laps": 11
     },
     {
@@ -239,14 +238,14 @@
       "actual_stop_lap": 20,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 35,
+      "predicted_stop_lap": 37,
       "predicted_range": [
-        26,
+        29,
         44
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 15,
+      "error_laps": 17,
       "baseline_error_laps": 23
     },
     {
@@ -259,14 +258,14 @@
       "actual_stop_lap": 42,
       "is_final_stop": true,
       "decision_lap": 36,
-      "predicted_stop_lap": 41,
+      "predicted_stop_lap": 40,
       "predicted_range": [
         36,
-        48
+        45
       ],
       "baseline_stop_lap": 53,
       "skipped": null,
-      "error_laps": -1,
+      "error_laps": -2,
       "baseline_error_laps": 11
     },
     {
@@ -279,14 +278,14 @@
       "actual_stop_lap": 21,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 34,
+      "predicted_stop_lap": 40,
       "predicted_range": [
-        26,
-        45
+        29,
+        52
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 13,
+      "error_laps": 19,
       "baseline_error_laps": 22
     },
     {
@@ -299,14 +298,14 @@
       "actual_stop_lap": 53,
       "is_final_stop": true,
       "decision_lap": 37,
-      "predicted_stop_lap": 55,
+      "predicted_stop_lap": 48,
       "predicted_range": [
-        46,
-        62
+        45,
+        52
       ],
       "baseline_stop_lap": 54,
       "skipped": null,
-      "error_laps": 2,
+      "error_laps": -5,
       "baseline_error_laps": 1
     },
     {
@@ -336,14 +335,14 @@
       "actual_stop_lap": 39,
       "is_final_stop": true,
       "decision_lap": 27,
-      "predicted_stop_lap": 40,
+      "predicted_stop_lap": 44,
       "predicted_range": [
-        29,
-        56
+        36,
+        54
       ],
       "baseline_stop_lap": 49,
       "skipped": null,
-      "error_laps": 1,
+      "error_laps": 5,
       "baseline_error_laps": 10
     },
     {
@@ -390,14 +389,14 @@
       "actual_stop_lap": 33,
       "is_final_stop": false,
       "decision_lap": 32,
-      "predicted_stop_lap": 58,
+      "predicted_stop_lap": 62,
       "predicted_range": [
-        43,
+        50,
         70
       ],
       "baseline_stop_lap": 51,
       "skipped": null,
-      "error_laps": 25,
+      "error_laps": 29,
       "baseline_error_laps": 18
     },
     {
@@ -410,14 +409,14 @@
       "actual_stop_lap": 51,
       "is_final_stop": true,
       "decision_lap": 49,
-      "predicted_stop_lap": 51,
+      "predicted_stop_lap": 53,
       "predicted_range": [
         49,
-        58
+        57
       ],
       "baseline_stop_lap": 60,
       "skipped": null,
-      "error_laps": 0,
+      "error_laps": 2,
       "baseline_error_laps": 9
     },
     {
@@ -447,14 +446,14 @@
       "actual_stop_lap": 38,
       "is_final_stop": true,
       "decision_lap": 26,
-      "predicted_stop_lap": 40,
+      "predicted_stop_lap": 44,
       "predicted_range": [
-        32,
-        53
+        36,
+        55
       ],
       "baseline_stop_lap": 48,
       "skipped": null,
-      "error_laps": 2,
+      "error_laps": 6,
       "baseline_error_laps": 10
     },
     {
@@ -467,14 +466,14 @@
       "actual_stop_lap": 23,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 32,
+      "predicted_stop_lap": 36,
       "predicted_range": [
-        25,
-        41
+        27,
+        47
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 9,
+      "error_laps": 13,
       "baseline_error_laps": 20
     },
     {
@@ -487,12 +486,15 @@
       "actual_stop_lap": 51,
       "is_final_stop": true,
       "decision_lap": 39,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 46,
+      "predicted_range": [
+        43,
+        50
+      ],
+      "baseline_stop_lap": 55,
+      "skipped": null,
+      "error_laps": -5,
+      "baseline_error_laps": 4
     },
     {
       "race": "2024 Austrian Grand Prix",
@@ -504,14 +506,14 @@
       "actual_stop_lap": 19,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 35,
+      "predicted_stop_lap": 36,
       "predicted_range": [
-        27,
+        29,
         43
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 16,
+      "error_laps": 17,
       "baseline_error_laps": 24
     },
     {
@@ -524,14 +526,14 @@
       "actual_stop_lap": 43,
       "is_final_stop": true,
       "decision_lap": 35,
-      "predicted_stop_lap": 43,
+      "predicted_stop_lap": 40,
       "predicted_range": [
-        36,
-        50
+        37,
+        45
       ],
       "baseline_stop_lap": 53,
       "skipped": null,
-      "error_laps": 0,
+      "error_laps": -3,
       "baseline_error_laps": 10
     },
     {
@@ -561,14 +563,14 @@
       "actual_stop_lap": 51,
       "is_final_stop": true,
       "decision_lap": 37,
-      "predicted_stop_lap": 51,
+      "predicted_stop_lap": 47,
       "predicted_range": [
-        42,
-        59
+        43,
+        51
       ],
       "baseline_stop_lap": 54,
       "skipped": null,
-      "error_laps": 0,
+      "error_laps": -4,
       "baseline_error_laps": 3
     },
     {
@@ -581,14 +583,14 @@
       "actual_stop_lap": 25,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 34,
+      "predicted_stop_lap": 39,
       "predicted_range": [
-        26,
-        41
+        32,
+        47
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 9,
+      "error_laps": 14,
       "baseline_error_laps": 18
     },
     {
@@ -601,14 +603,14 @@
       "actual_stop_lap": 51,
       "is_final_stop": true,
       "decision_lap": 41,
-      "predicted_stop_lap": 50,
+      "predicted_stop_lap": 48,
       "predicted_range": [
-        41,
-        60
+        43,
+        54
       ],
       "baseline_stop_lap": 56,
       "skipped": null,
-      "error_laps": -1,
+      "error_laps": -3,
       "baseline_error_laps": 5
     },
     {
@@ -638,14 +640,14 @@
       "actual_stop_lap": 37,
       "is_final_stop": true,
       "decision_lap": 26,
-      "predicted_stop_lap": 43,
+      "predicted_stop_lap": 49,
       "predicted_range": [
-        33,
-        58
+        40,
+        59
       ],
       "baseline_stop_lap": 48,
       "skipped": null,
-      "error_laps": 6,
+      "error_laps": 12,
       "baseline_error_laps": 11
     },
     {
@@ -658,14 +660,14 @@
       "actual_stop_lap": 22,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 36,
+      "predicted_stop_lap": 33,
       "predicted_range": [
-        30,
-        41
+        28,
+        39
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 14,
+      "error_laps": 11,
       "baseline_error_laps": 21
     },
     {
@@ -680,8 +682,8 @@
       "decision_lap": 38,
       "predicted_stop_lap": 46,
       "predicted_range": [
-        41,
-        51
+        43,
+        49
       ],
       "baseline_stop_lap": 54,
       "skipped": null,
@@ -698,14 +700,14 @@
       "actual_stop_lap": 22,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 36,
+      "predicted_stop_lap": 40,
       "predicted_range": [
-        30,
-        43
+        31,
+        48
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 14,
+      "error_laps": 18,
       "baseline_error_laps": 21
     },
     {
@@ -718,14 +720,14 @@
       "actual_stop_lap": 47,
       "is_final_stop": true,
       "decision_lap": 38,
-      "predicted_stop_lap": 48,
+      "predicted_stop_lap": 45,
       "predicted_range": [
-        40,
-        56
+        42,
+        49
       ],
       "baseline_stop_lap": 54,
       "skipped": null,
-      "error_laps": 1,
+      "error_laps": -2,
       "baseline_error_laps": 7
     },
     {
@@ -755,14 +757,14 @@
       "actual_stop_lap": 20,
       "is_final_stop": false,
       "decision_lap": 17,
-      "predicted_stop_lap": 25,
+      "predicted_stop_lap": 31,
       "predicted_range": [
-        17,
-        36
+        24,
+        38
       ],
       "baseline_stop_lap": 44,
       "skipped": null,
-      "error_laps": 5,
+      "error_laps": 11,
       "baseline_error_laps": 24
     },
     {
@@ -794,8 +796,8 @@
       "decision_lap": 16,
       "predicted_stop_lap": 38,
       "predicted_range": [
-        28,
-        49
+        31,
+        47
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
@@ -814,8 +816,8 @@
       "decision_lap": 36,
       "predicted_stop_lap": 49,
       "predicted_range": [
-        40,
-        56
+        45,
+        54
       ],
       "baseline_stop_lap": 53,
       "skipped": null,
@@ -832,14 +834,14 @@
       "actual_stop_lap": 21,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 35,
+      "predicted_stop_lap": 39,
       "predicted_range": [
-        29,
-        41
+        31,
+        46
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 14,
+      "error_laps": 18,
       "baseline_error_laps": 22
     },
     {
@@ -852,14 +854,14 @@
       "actual_stop_lap": 44,
       "is_final_stop": true,
       "decision_lap": 37,
-      "predicted_stop_lap": 46,
+      "predicted_stop_lap": 45,
       "predicted_range": [
-        37,
-        56
+        41,
+        50
       ],
       "baseline_stop_lap": 54,
       "skipped": null,
-      "error_laps": 2,
+      "error_laps": 1,
       "baseline_error_laps": 10
     },
     {
@@ -872,14 +874,14 @@
       "actual_stop_lap": 23,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 34,
+      "predicted_stop_lap": 36,
       "predicted_range": [
-        29,
-        38
+        30,
+        42
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 11,
+      "error_laps": 13,
       "baseline_error_laps": 20
     },
     {
@@ -892,12 +894,15 @@
       "actual_stop_lap": 51,
       "is_final_stop": false,
       "decision_lap": 39,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 46,
+      "predicted_range": [
+        43,
+        50
+      ],
+      "baseline_stop_lap": 55,
+      "skipped": null,
+      "error_laps": -5,
+      "baseline_error_laps": 4
     },
     {
       "race": "2024 Austrian Grand Prix",
@@ -926,12 +931,15 @@
       "actual_stop_lap": 28,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 37,
+      "predicted_range": [
+        33,
+        42
+      ],
+      "baseline_stop_lap": 43,
+      "skipped": null,
+      "error_laps": 9,
+      "baseline_error_laps": 15
     },
     {
       "race": "2024 Austrian Grand Prix",
@@ -1011,14 +1019,14 @@
       "actual_stop_lap": 37,
       "is_final_stop": true,
       "decision_lap": 23,
-      "predicted_stop_lap": 37,
+      "predicted_stop_lap": 31,
       "predicted_range": [
-        26,
-        52
+        23,
+        47
       ],
       "baseline_stop_lap": 46,
       "skipped": null,
-      "error_laps": 0,
+      "error_laps": -6,
       "baseline_error_laps": 9
     },
     {
@@ -1099,14 +1107,14 @@
       "actual_stop_lap": 40,
       "is_final_stop": true,
       "decision_lap": 32,
-      "predicted_stop_lap": 47,
+      "predicted_stop_lap": 44,
       "predicted_range": [
         38,
-        56
+        51
       ],
       "baseline_stop_lap": 51,
       "skipped": null,
-      "error_laps": 7,
+      "error_laps": 4,
       "baseline_error_laps": 11
     },
     {
@@ -1136,14 +1144,14 @@
       "actual_stop_lap": 29,
       "is_final_stop": true,
       "decision_lap": 18,
-      "predicted_stop_lap": 30,
+      "predicted_stop_lap": 19,
       "predicted_range": [
-        21,
-        40
+        18,
+        28
       ],
       "baseline_stop_lap": 44,
       "skipped": null,
-      "error_laps": 1,
+      "error_laps": -10,
       "baseline_error_laps": 15
     },
     {
@@ -1156,12 +1164,15 @@
       "actual_stop_lap": 23,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 26,
+      "predicted_range": [
+        16,
+        51
+      ],
+      "baseline_stop_lap": 43,
+      "skipped": null,
+      "error_laps": 3,
+      "baseline_error_laps": 20
     },
     {
       "race": "2024 Hungarian Grand Prix",
@@ -1207,14 +1218,14 @@
       "actual_stop_lap": 34,
       "is_final_stop": true,
       "decision_lap": 22,
-      "predicted_stop_lap": 39,
+      "predicted_stop_lap": 26,
       "predicted_range": [
-        28,
-        50
+        22,
+        38
       ],
       "baseline_stop_lap": 46,
       "skipped": null,
-      "error_laps": 5,
+      "error_laps": -8,
       "baseline_error_laps": 12
     },
     {
@@ -1227,14 +1238,14 @@
       "actual_stop_lap": 17,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 38,
+      "predicted_stop_lap": 25,
       "predicted_range": [
-        28,
-        49
+        16,
+        44
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 21,
+      "error_laps": 8,
       "baseline_error_laps": 26
     },
     {
@@ -1247,12 +1258,15 @@
       "actual_stop_lap": 45,
       "is_final_stop": true,
       "decision_lap": 33,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 49,
+      "predicted_range": [
+        33,
+        69
+      ],
+      "baseline_stop_lap": 51,
+      "skipped": null,
+      "error_laps": 4,
+      "baseline_error_laps": 6
     },
     {
       "race": "2024 Hungarian Grand Prix",
@@ -1349,14 +1363,14 @@
       "actual_stop_lap": 18,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 41,
+      "predicted_stop_lap": 27,
       "predicted_range": [
-        28,
-        54
+        16,
+        49
       ],
       "baseline_stop_lap": 43,
       "skipped": null,
-      "error_laps": 23,
+      "error_laps": 9,
       "baseline_error_laps": 25
     },
     {
@@ -1403,14 +1417,14 @@
       "actual_stop_lap": 28,
       "is_final_stop": true,
       "decision_lap": 23,
-      "predicted_stop_lap": 34,
+      "predicted_stop_lap": 29,
       "predicted_range": [
-        24,
-        46
+        23,
+        41
       ],
       "baseline_stop_lap": 46,
       "skipped": null,
-      "error_laps": 6,
+      "error_laps": 1,
       "baseline_error_laps": 18
     },
     {
@@ -1440,12 +1454,15 @@
       "actual_stop_lap": 53,
       "is_final_stop": true,
       "decision_lap": 49,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 49,
+      "predicted_range": [
+        49,
+        55
+      ],
+      "baseline_stop_lap": 59,
+      "skipped": null,
+      "error_laps": -4,
+      "baseline_error_laps": 6
     },
     {
       "race": "2024 Hungarian Grand Prix",
@@ -1508,14 +1525,14 @@
       "actual_stop_lap": 33,
       "is_final_stop": false,
       "decision_lap": 24,
-      "predicted_stop_lap": 39,
+      "predicted_stop_lap": 29,
       "predicted_range": [
-        28,
-        51
+        24,
+        39
       ],
       "baseline_stop_lap": 47,
       "skipped": null,
-      "error_laps": 6,
+      "error_laps": -4,
       "baseline_error_laps": 14
     },
     {
@@ -1531,7 +1548,7 @@
       "predicted_stop_lap": null,
       "predicted_range": null,
       "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
+      "skipped": "field fit for the next compound not trusted",
       "error_laps": null,
       "baseline_error_laps": null
     },
@@ -1647,14 +1664,14 @@
       "actual_stop_lap": 36,
       "is_final_stop": true,
       "decision_lap": 23,
-      "predicted_stop_lap": 36,
+      "predicted_stop_lap": 25,
       "predicted_range": [
-        24,
-        48
+        23,
+        34
       ],
       "baseline_stop_lap": 46,
       "skipped": null,
-      "error_laps": 0,
+      "error_laps": -11,
       "baseline_error_laps": 10
     },
     {
@@ -1803,12 +1820,15 @@
       "actual_stop_lap": 37,
       "is_final_stop": true,
       "decision_lap": 31,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 52,
+      "predicted_range": [
+        52,
+        52
+      ],
+      "baseline_stop_lap": 42,
+      "skipped": null,
+      "error_laps": 15,
+      "baseline_error_laps": 5
     },
     {
       "race": "2024 Italian Grand Prix",
@@ -1837,12 +1857,15 @@
       "actual_stop_lap": 32,
       "is_final_stop": true,
       "decision_lap": 21,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 24,
+      "predicted_range": [
+        21,
+        36
+      ],
+      "baseline_stop_lap": 37,
+      "skipped": null,
+      "error_laps": -8,
+      "baseline_error_laps": 5
     },
     {
       "race": "2024 Italian Grand Prix",
@@ -1990,12 +2013,15 @@
       "actual_stop_lap": 38,
       "is_final_stop": true,
       "decision_lap": 32,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 52,
+      "predicted_range": [
+        42,
+        52
+      ],
+      "baseline_stop_lap": 42,
+      "skipped": null,
+      "error_laps": 14,
+      "baseline_error_laps": 4
     },
     {
       "race": "2024 Italian Grand Prix",
@@ -2058,14 +2084,14 @@
       "actual_stop_lap": 19,
       "is_final_stop": true,
       "decision_lap": 16,
-      "predicted_stop_lap": 25,
+      "predicted_stop_lap": 16,
       "predicted_range": [
         16,
         39
       ],
       "baseline_stop_lap": 34,
       "skipped": null,
-      "error_laps": 6,
+      "error_laps": -3,
       "baseline_error_laps": 15
     },
     {
@@ -2129,14 +2155,14 @@
       "actual_stop_lap": 22,
       "is_final_stop": false,
       "decision_lap": 16,
-      "predicted_stop_lap": 31,
+      "predicted_stop_lap": 24,
       "predicted_range": [
         16,
         52
       ],
       "baseline_stop_lap": 34,
       "skipped": null,
-      "error_laps": 9,
+      "error_laps": 2,
       "baseline_error_laps": 12
     },
     {
@@ -2149,12 +2175,15 @@
       "actual_stop_lap": 41,
       "is_final_stop": true,
       "decision_lap": 38,
-      "predicted_stop_lap": null,
-      "predicted_range": null,
-      "baseline_stop_lap": null,
-      "skipped": "no trusted fit for the next compound",
-      "error_laps": null,
-      "baseline_error_laps": null
+      "predicted_stop_lap": 38,
+      "predicted_range": [
+        38,
+        43
+      ],
+      "baseline_stop_lap": 45,
+      "skipped": null,
+      "error_laps": -3,
+      "baseline_error_laps": 4
     },
     {
       "race": "2024 Italian Grand Prix",

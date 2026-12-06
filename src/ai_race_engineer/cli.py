@@ -69,6 +69,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="ask the engine this many laps into each stint (default 10)",
     )
     ev.add_argument("--tolerance", type=int, default=2, help="a hit is within ± this many laps")
+    ev.add_argument(
+        "--fresh-model",
+        choices=["field", "next-stint"],
+        default="field",
+        help="field: built from laps the field has run so far (real time, default); "
+        "next-stint: the driver's actual next stint (upper bound, uses future data)",
+    )
     ev.add_argument("--out", default="results/stop_lap_eval.json", help="JSON report path")
 
     sub.add_parser("serve-strategy", help="Run the strategy MCP server over stdio")
@@ -138,16 +145,26 @@ def _evaluate(args) -> int:
         race = f"{args.year} {summary['event_name']}"
         total_laps = race_distance_laps(session)
         pit_loss = pit_loss_for(summary["circuit"])
-        for driver in args.drivers or summary["drivers"]:
+
+        # Every driver's clean laps first: the field model learns from all of them.
+        field = {}
+        for driver in summary["drivers"]:
             try:
-                clean = clean_laps_for_driver(session, driver)
-                stints = get_stints(session, driver)
+                field[driver] = clean_laps_for_driver(session, driver)
             except ValueError as exc:  # no laps, or every lap filtered out
                 print(f"  {race} {driver}: skipped ({exc})", file=sys.stderr)
+
+        for driver in args.drivers or summary["drivers"]:
+            if driver not in field:
                 continue
+            clean = field[driver]
+            stints = get_stints(session, driver)
             analysis = analyse_driver(session, driver, clean=clean)
+            fresh = (
+                evaluation.field_fresh_model(field, driver) if args.fresh_model == "field" else None
+            )
             results += evaluation.replay_driver(
-                race, clean, stints, analysis, total_laps, pit_loss, args.decision_after
+                race, clean, stints, analysis, total_laps, pit_loss, args.decision_after, fresh
             )
 
     groups = [
@@ -167,7 +184,11 @@ def _evaluate(args) -> int:
             "circuits": args.circuits,
             "decision_after_laps": args.decision_after,
             "tolerance_laps": args.tolerance,
-            "fresh_tyre_model": "driver's actual next stint (upper bound: uses future data)",
+            "fresh_tyre_model": (
+                "field: laps the field has run up to the decision lap (real time)"
+                if args.fresh_model == "field"
+                else "next-stint: driver's actual next stint (upper bound, uses future data)"
+            ),
             "baseline": "stop halfway through the remaining race",
         },
         "summary": groups,
@@ -181,10 +202,13 @@ def _evaluate(args) -> int:
     skipped = groups[0].get("skipped", {})
     if skipped:
         print("\nskipped: " + ", ".join(f"{reason} ({n})" for reason, n in skipped.items()))
-    print(
-        "\nFresh-tyre pace comes from each driver's actual next stint, which a real pit wall "
-        "would not have: treat these as an upper bound."
-    )
+    if args.fresh_model == "next-stint":
+        print(
+            "\nFresh-tyre pace comes from each driver's actual next stint, which a real pit "
+            "wall would not have: treat these as an upper bound."
+        )
+    else:
+        print("\nFresh-tyre pace built only from laps the field had run by the decision lap.")
     print(f"full report: {out}")
     return 0
 

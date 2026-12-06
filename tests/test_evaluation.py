@@ -117,3 +117,44 @@ def test_final_stop_is_marked():
     last = evaluation.replay_stop("t", clean, stints, 1, FRESH, 60, 20.0)
     assert not first.is_final_stop
     assert last.is_final_stop
+
+
+def _field_laps(driver, compound, start, n, base, deg):
+    laps = np.arange(start, start + n, dtype=float)
+    ages = np.arange(1, n + 1, dtype=float)
+    times = base + deg * ages
+    return CleanLaps(
+        driver=driver,
+        lap_numbers=laps,
+        tyre_ages=ages,
+        raw_times_s=times,
+        corrected_times_s=times,
+        compounds=[compound] * n,
+        n_dropped=0,
+    )
+
+
+def test_field_model_uses_only_laps_run_before_the_decision_lap():
+    """HAM's HARD laps after lap 11 are poisoned; the field model must not see them."""
+    clean, stints = _race([(1, 25), (26, 50)])
+    ham = _field_laps("HAM", "HARD", 1, 30, 90.5, 0.05)
+    poisoned = _field_laps("HAM", "HARD", 1, 30, 90.5, 0.05)
+    poisoned.corrected_times_s[poisoned.lap_numbers > 11] += 50.0
+
+    def run(ham_laps):
+        field = {"VER": clean, "HAM": ham_laps}
+        return evaluation.replay_stop(
+            "t", clean, stints, 0, evaluation.field_fresh_model(field, "VER"), 50, 20.0
+        )
+
+    assert run(ham).predicted_stop_lap == run(poisoned).predicted_stop_lap
+    assert run(ham).predicted_stop_lap is not None
+
+
+def test_field_model_says_when_nobody_has_run_the_next_compound():
+    clean, stints = _race([(1, 25), (26, 50)])
+    field = {"VER": clean}  # only MEDIUM laps exist
+    result = evaluation.replay_stop(
+        "t", clean, stints, 0, evaluation.field_fresh_model(field, "VER"), 50, 20.0
+    )
+    assert result.skipped == "the field has not run the next compound yet"

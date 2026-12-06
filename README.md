@@ -207,46 +207,45 @@ against the real stop lap. The bar from the [roadmap](ROADMAP.md): within ±2 la
 race-engineer evaluate --year 2024 --circuits Austria Hungary Monza --decision-after 15
 ```
 
-**The protocol, and why.** The engine is asked once per stint, a fixed number of laps in (the
-*decision lap*), and fits the current tyres using only laps up to that point. A test fills every
-later lap with absurd times and checks the call does not move. Asking "five laps before the real
+**No future data.** The engine is asked once per stint, 15 laps in (the *decision lap*). It fits
+the current tyres from that driver's laps so far, and models the fresh tyres from laps **the
+whole field** has run so far: everyone's degradation on that compound, plus our car's pace gap
+to the field carried across from the current compound (`models/field.py`). Tests fill every
+later lap with absurd times and check that no call moves. Asking "five laps before the real
 stop" instead would leak the answer, because *when* to ask would depend on when they stopped.
 
-**What it still knows that it shouldn't.** The fresh-tyre model comes from the driver's actual
-next stint, which a real pit wall does not have. These numbers are an **upper bound** on
-real-time accuracy, and every report says so.
+**An upper bound for comparison.** `--fresh-model next-stint` swaps the field model for the
+driver's *actual* next stint: how their next set really degraded. A pit wall cannot know that,
+so this shows how much a perfect fresh-tyre model would be worth.
 
 **The split that matters.** The optimiser answers "one more stop, then the flag". That is exactly
 the question at a driver's **final** stop and the wrong one at any earlier stop: a two-stopper's
 first stop is not one stop from the flag. Results are grouped that way (the grouping uses
 hindsight; the engine never sees it).
 
-| decision lap | group | engine calls / stops | engine within ±2 laps [95% CI] | engine bias | baseline within ±2 |
+| fresh-tyre model | group | calls / stops | within ±2 laps [95% CI] | bias | baseline within ±2 |
 |---|---|---|---|---|---|
-| 15 laps in | final stops | 22 / 59 | **64%** [41%, 82%] | +2.7 laps | 4% |
-| 15 laps in | earlier stops | 18 / 56 | 0% [0%, 0%] | +14.3 laps | 0% |
-| 10 laps in | final stops | 9 / 59 | 33% [0%, 67%] | +6.7 laps | 44% |
-| 10 laps in | earlier stops | 8 / 56 | 12% [0%, 38%] | +14.9 laps | 0% |
+| **field so far (real time)** | **final stops** | 29 / 59 | **21%** [7%, 34%] | +0.3 laps | 3% |
+| field so far (real time) | earlier stops | 21 / 56 | 5% [0%, 14%] | +12.6 laps | 0% |
+| actual next stint (upper bound) | final stops | 22 / 59 | 64% [41%, 82%] | +2.7 laps | 4% |
+| actual next stint (upper bound) | earlier stops | 18 / 56 | 0% [0%, 0%] | +14.3 laps | 0% |
 
-The baseline stops halfway through the remaining race. Raw results:
-[`results/`](results/).
+The baseline stops halfway through the remaining race. Raw results: [`results/`](results/).
 
 **What this says:**
 
-- **At a final stop, the maths is in the right place.** With 15 laps of the stint seen, it lands
-  within two laps of the team on 64% of calls and is biased only +2.7 laps late, far ahead of
-  the baseline. That is still short of the 70% bar, and the interval reaches down to 41%, so the
-  bar is not met.
-- **At earlier stops it is simply wrong** (0%, about 14 laps late), because it is answering a
-  different question. Teams stop early for track position, undercuts and a planned second stop,
-  none of which a single-stop optimiser can see. This is the next thing to model, not noise.
-- **Most of the time it declines to call.** At 10 laps in, the current-tyre fit is too uncertain
-  (wider than ±0.05 s/lap) for 75 of 115 stops, and the engine abstains, as its trust rule
-  says it should. Waiting until 15 laps fixes much of that, but by then 34 of the 115 stops have
-  already happened. A pit wall cannot wait for certainty, which is the case for a prior built from laps
-  the whole field has already run.
-- **Small sample.** 22 final-stop calls across three races. The two decision laps are reported
-  side by side as a description of the trade-off, not tuned to the test set.
+- **In real time, the bar is not met: 21% at final stops.** The calls are not biased (+0.3 laps
+  on average) but they scatter: a mean miss of 5.6 laps, against 2.9 for the upper bound.
+- **The fresh-tyre model is the bottleneck.** On the 22 final stops both modes could call, the
+  field model hits 6 and the actual-next-stint model hits 14. Same optimiser, same current-tyre
+  fit; the only difference is how well the new tyres are predicted. The weak link is the
+  assumption that a car's pace gap to the field carries across compounds.
+- **At earlier stops it is wrong in both modes** (0-5%, about 13 laps late), because it answers
+  the wrong question: teams stop early for track position, undercuts and a planned second stop.
+- **It often declines to call.** At 15 laps in, 30 stops have a current-tyre fit too uncertain
+  to act on, and 34 stops have already happened. At 10 laps in, 75 of 115 calls are declined.
+  A pit wall cannot wait for certainty.
+- **Small sample.** Three races, 22-29 final-stop calls. Intervals are wide.
 
 ## Setup
 
@@ -281,7 +280,7 @@ to **None** - this is all CPU work.
 | 1. Data layer - FastF1 loading, lap cleaning, fuel correction | ✅ Working on real races |
 | 2. Strategy engine - degradation, crossover, undercut, pit window | ✅ Unit-tested (`uv run pytest`) |
 | 3. Agent layer - LangGraph + 7 MCP tools | ✅ End to end |
-| 4. Evaluation harness - replay and score the calls | 🟡 Running: 64% within ±2 laps at final stops (upper bound); earlier stops not yet modelled |
+| 4. Evaluation harness - replay and score the calls | 🟡 Running: 21% within ±2 laps at final stops in real time (64% with a perfect fresh-tyre model) |
 | 5-7. Live timing, voice, sim racing | ⬜ |
 
 See [ROADMAP.md](ROADMAP.md) for detail and [docs/architecture.md](docs/architecture.md) for

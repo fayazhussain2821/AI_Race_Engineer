@@ -10,12 +10,17 @@ of laps into the stint (10 by default). It fits the current stint using **only l
 that point**. Asking a few laps before the real stop instead would leak the answer, because
 when to ask would then depend on when they actually stopped.
 
-What the engine still knows that it shouldn't
----------------------------------------------
-The fresh-tyre model comes from the driver's **actual next stint**: which compound they
-switched to and how it degraded. That is future information. This version is therefore an
-**upper bound** on the engine's real-time accuracy, labelled as such in every report. Replacing
-it with a model built only from laps the field has already run is the next step.
+Where the fresh-tyre model comes from
+-------------------------------------
+Two modes, chosen with ``fresh_model``:
+
+* ``"field"`` (default, real time): built only from laps the **whole field** has run up to the
+  decision lap — see ``models/field.py``. No future data about anyone.
+* ``"next-stint"`` (upper bound): the driver's **actual next stint**, i.e. how their next set
+  really degraded. Future information a pit wall does not have; kept to show the gap.
+
+In both modes the *choice* of next compound is taken from what the team actually fitted. Picking
+the compound is a separate decision this harness does not score.
 
 Two more limits are stated rather than hidden:
 
@@ -30,6 +35,7 @@ the engine has something to beat.
 """
 
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from itertools import product
 
@@ -37,6 +43,7 @@ import numpy as np
 
 from ai_race_engineer.analysis import MAX_TRUSTED_DEG_CI95_S_PER_LAP, DriverAnalysis
 from ai_race_engineer.data.session import CleanLaps, Stint
+from ai_race_engineer.models.field import FieldCompound, fresh_fit_for, pooled_compound_fit
 from ai_race_engineer.models.pitstop import optimal_stop_lap
 from ai_race_engineer.models.tyre import MIN_LAPS_FOR_FIT, DegradationFit, fit_degradation
 
@@ -96,12 +103,51 @@ def _ends(fit: DegradationFit) -> tuple[DegradationFit, DegradationFit]:
     return _with_deg(fit, low), _with_deg(fit, high)
 
 
+# (current-stint fit, current stint, next stint, decision lap) -> (fresh fit, or why not)
+FreshModel = Callable[[DegradationFit, Stint, Stint, int], tuple[DegradationFit | None, str]]
+
+
+def field_history_fit(
+    field: dict[str, CleanLaps], compound: str, up_to_lap: int
+) -> FieldCompound | None:
+    """Pooled fit of every driver's ``compound`` laps run up to ``up_to_lap``."""
+    drivers: list[str] = []
+    ages: list[float] = []
+    times: list[float] = []
+    for name, laps in field.items():
+        for lap, age, time, comp in zip(
+            laps.lap_numbers, laps.tyre_ages, laps.corrected_times_s, laps.compounds, strict=True
+        ):
+            if comp == compound and lap <= up_to_lap:
+                drivers.append(name)
+                ages.append(age)
+                times.append(time)
+    return pooled_compound_fit(drivers, np.array(ages), np.array(times), compound)
+
+
+def field_fresh_model(field: dict[str, CleanLaps], driver: str) -> FreshModel:
+    """Fresh-tyre model from what the field has run so far — no future data."""
+
+    def model(current_fit, current, following, decision_lap):
+        target = field_history_fit(field, following.compound, decision_lap)
+        if target is None:
+            return None, "the field has not run the next compound yet"
+        if target.deg_ci95_s_per_lap > MAX_TRUSTED_DEG_CI95_S_PER_LAP:
+            return None, "field fit for the next compound not trusted"
+        reference = field_history_fit(field, current.compound, decision_lap)
+        if reference is None:
+            return None, "no field reference for the current compound"
+        return fresh_fit_for(driver, current_fit.base_pace_s, reference, target), ""
+
+    return model
+
+
 def replay_stop(
     race: str,
     clean: CleanLaps,
     stints: list[Stint],
     stint_index: int,
-    next_fit: DegradationFit | None,
+    next_fit: DegradationFit | FreshModel | None,
     total_laps: int,
     pit_loss_s: float,
     decision_after: int = DEFAULT_DECISION_AFTER_LAPS,
@@ -135,8 +181,12 @@ def replay_stop(
     if fit.deg_ci95_s_per_lap > MAX_TRUSTED_DEG_CI95_S_PER_LAP:
         result.skipped = "current-stint fit not trusted at the decision lap"
         return result
+    if callable(next_fit):
+        next_fit, reason = next_fit(fit, current, following, decision_lap)
+    else:
+        reason = "no trusted fit for the next compound"
     if next_fit is None:
-        result.skipped = "no trusted fit for the next compound"
+        result.skipped = reason
         return result
 
     last_known_lap = stint_laps.lap_numbers[known].max()
@@ -161,13 +211,20 @@ def replay_driver(
     total_laps: int,
     pit_loss_s: float,
     decision_after: int = DEFAULT_DECISION_AFTER_LAPS,
+    fresh_model: FreshModel | None = None,
 ) -> list[StopEval]:
-    """Every stop one driver made in one race."""
+    """Every stop one driver made in one race.
+
+    ``fresh_model`` None means the upper-bound mode: the driver's actual next stint.
+    """
     fits = {s.stint_number: s for s in analysis.stints}
     results = []
     for index in range(len(stints) - 1):
-        following = fits.get(stints[index + 1].stint_number)
-        next_fit = following.fit if following is not None and following.trusted else None
+        if fresh_model is not None:
+            next_fit = fresh_model
+        else:
+            following = fits.get(stints[index + 1].stint_number)
+            next_fit = following.fit if following is not None and following.trusted else None
         results.append(
             replay_stop(
                 race, clean, stints, index, next_fit, total_laps, pit_loss_s, decision_after
