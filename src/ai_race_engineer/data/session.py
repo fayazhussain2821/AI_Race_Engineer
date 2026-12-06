@@ -114,10 +114,21 @@ def load_session(
         A loaded ``fastf1.core.Session``.
     """
     import fastf1
+    from fastf1.exceptions import DataNotLoadedError
 
     _enable_cache(cache_dir)
     session = fastf1.get_session(year, circuit, session_type)
     session.load(laps=True, telemetry=with_telemetry, weather=True, messages=True)
+    # FastF1 logs download failures as warnings and returns a session with no laps; the
+    # first access then raises an error that says nothing about the network. Say it here.
+    try:
+        session.laps  # noqa: B018 — touching the property is the check
+    except DataNotLoadedError as exc:
+        raise RuntimeError(
+            f"FastF1 could not download {year} {circuit} ({session_type}) and it is not in the "
+            "local cache. The F1 timing service (livetiming.formula1.com) may be unreachable: "
+            "check your connection or VPN, or try again later."
+        ) from exc
     return session
 
 

@@ -135,7 +135,7 @@ reflexive. So the system is split by timescale:
 ```
 ┌── FAST LOOP (deterministic Python, no LLM) ────────────┐
 │  telemetry tick → rule engine → alerts                 │
-│  "box this lap", "blue flags", "P2 within DRS"         │
+│  "safety car", "blue flags", "P2 within DRS"           │
 │  Latency budget: <100 ms                               │
 └────────────────────┬───────────────────────────────────┘
                      │ writes to shared RaceState

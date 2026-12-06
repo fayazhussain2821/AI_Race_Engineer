@@ -46,6 +46,12 @@ def evaluate_rules(state: RaceState) -> list[Alert]:
     # Race control
     for msg in state["flags"]:
         if msg["category"] == "SafetyCar":
-            alerts.append(Alert("critical", "SAFETY_CAR", "Safety car. Box this lap."))
+            # A safety car makes a stop cheap, but whether to take it is strategy: it depends
+            # on tyre age, the stops already made and what rivals do. The fast loop raises it;
+            # the strategist decides. "Box this lap" every time would be a rule pretending to
+            # be a decision (wrong, for one, if we pitted two laps ago).
+            alerts.append(
+                Alert("critical", "SAFETY_CAR", "Safety car. Cheap stop on, call coming.")
+            )
 
     return alerts

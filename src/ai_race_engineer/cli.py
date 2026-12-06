@@ -139,9 +139,19 @@ def _evaluate(args) -> int:
     from ai_race_engineer.strategy_report import pit_loss_for
 
     results = []
+    failed_races: dict[str, str] = {}
     for circuit in args.circuits:
-        session = load_session(args.year, circuit, args.session)
-        summary = session_summary(session)
+        # One race that will not load (timing service down, no data yet) must not sink a
+        # multi-race run. It is skipped, said so, and listed in the report.
+        try:
+            session = load_session(args.year, circuit, args.session)
+            summary = session_summary(session)
+            if not summary["drivers"]:
+                raise ValueError("no lap data")
+        except Exception as exc:  # noqa: BLE001 — FastF1 raises several unrelated types
+            failed_races[circuit] = f"{type(exc).__name__}: {exc}"
+            print(f"  {args.year} {circuit}: could not load, skipped ({exc})", file=sys.stderr)
+            continue
         race = f"{args.year} {summary['event_name']}"
         total_laps = race_distance_laps(session)
         pit_loss = pit_loss_for(summary["circuit"])
@@ -191,6 +201,7 @@ def _evaluate(args) -> int:
             ),
             "baseline": "stop halfway through the remaining race",
         },
+        "races_not_loaded": failed_races,
         "summary": groups,
         "stops": [r.as_dict() for r in results],
     }
@@ -198,6 +209,8 @@ def _evaluate(args) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(report, indent=2))
 
+    loaded = len(args.circuits) - len(failed_races)
+    print(f"{loaded} of {len(args.circuits)} races loaded")
     print(evaluation.markdown(groups, args.tolerance))
     skipped = groups[0].get("skipped", {})
     if skipped:

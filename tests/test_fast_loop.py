@@ -71,12 +71,21 @@ def test_distant_rival_is_ignored():
     assert evaluate_rules(make_state(gaps={"VER": 8.0})) == []
 
 
-def test_safety_car_triggers_a_box_call():
+def test_safety_car_raises_a_critical_alert():
     state = make_state(
         flags=[{"lap": 30, "category": "SafetyCar", "message": "SAFETY CAR DEPLOYED"}]
     )
     alerts = evaluate_rules(state)
     assert any(a.code == "SAFETY_CAR" for a in alerts)
+
+
+def test_safety_car_alert_does_not_make_the_strategy_call():
+    """Whether to pit under a safety car is the strategist's decision, not a fixed rule."""
+    state = make_state(
+        flags=[{"lap": 30, "category": "SafetyCar", "message": "SAFETY CAR DEPLOYED"}]
+    )
+    (alert,) = [a for a in evaluate_rules(state) if a.code == "SAFETY_CAR"]
+    assert "box" not in alert.message.lower()
 
 
 def test_alert_messages_are_radio_length():
