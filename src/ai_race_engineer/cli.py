@@ -54,6 +54,23 @@ def build_parser() -> argparse.ArgumentParser:
     ask_p.add_argument("--drivers", nargs="+", required=True)
     ask_p.add_argument("--session", default="R")
 
+    ev = sub.add_parser(
+        "evaluate",
+        help="Replay races and score stop-lap calls against the teams' real stops (no LLM)",
+    )
+    ev.add_argument("--year", type=int, required=True)
+    ev.add_argument("--circuits", nargs="+", required=True, help="e.g. Austria Hungary Monza")
+    ev.add_argument("--drivers", nargs="*", help="default: every driver in each race")
+    ev.add_argument("--session", default="R")
+    ev.add_argument(
+        "--decision-after",
+        type=int,
+        default=10,
+        help="ask the engine this many laps into each stint (default 10)",
+    )
+    ev.add_argument("--tolerance", type=int, default=2, help="a hit is within ± this many laps")
+    ev.add_argument("--out", default="results/stop_lap_eval.json", help="JSON report path")
+
     sub.add_parser("serve-strategy", help="Run the strategy MCP server over stdio")
     sub.add_parser("serve-data", help="Run the F1 data MCP server over stdio")
 
@@ -97,6 +114,79 @@ def _report(year: int, circuit: str, drivers: list[str], session_type: str) -> t
     session = load_session(year, circuit, session_type)
     report = race_report(session, drivers)
     return report, format_report(report)
+
+
+def _evaluate(args) -> int:
+    import json
+    from pathlib import Path
+
+    from ai_race_engineer import evaluation
+    from ai_race_engineer.analysis import analyse_driver
+    from ai_race_engineer.data.session import (
+        clean_laps_for_driver,
+        get_stints,
+        load_session,
+        race_distance_laps,
+        session_summary,
+    )
+    from ai_race_engineer.strategy_report import pit_loss_for
+
+    results = []
+    for circuit in args.circuits:
+        session = load_session(args.year, circuit, args.session)
+        summary = session_summary(session)
+        race = f"{args.year} {summary['event_name']}"
+        total_laps = race_distance_laps(session)
+        pit_loss = pit_loss_for(summary["circuit"])
+        for driver in args.drivers or summary["drivers"]:
+            try:
+                clean = clean_laps_for_driver(session, driver)
+                stints = get_stints(session, driver)
+            except ValueError as exc:  # no laps, or every lap filtered out
+                print(f"  {race} {driver}: skipped ({exc})", file=sys.stderr)
+                continue
+            analysis = analyse_driver(session, driver, clean=clean)
+            results += evaluation.replay_driver(
+                race, clean, stints, analysis, total_laps, pit_loss, args.decision_after
+            )
+
+    groups = [
+        evaluation.summarise(results, args.tolerance, "all stops"),
+        # The optimiser answers "one more stop, then the flag": the right question only at
+        # a driver's final stop.
+        evaluation.summarise(
+            [r for r in results if r.is_final_stop], args.tolerance, "final stops"
+        ),
+        evaluation.summarise(
+            [r for r in results if not r.is_final_stop], args.tolerance, "earlier stops"
+        ),
+    ]
+    report = {
+        "protocol": {
+            "year": args.year,
+            "circuits": args.circuits,
+            "decision_after_laps": args.decision_after,
+            "tolerance_laps": args.tolerance,
+            "fresh_tyre_model": "driver's actual next stint (upper bound: uses future data)",
+            "baseline": "stop halfway through the remaining race",
+        },
+        "summary": groups,
+        "stops": [r.as_dict() for r in results],
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2))
+
+    print(evaluation.markdown(groups, args.tolerance))
+    skipped = groups[0].get("skipped", {})
+    if skipped:
+        print("\nskipped: " + ", ".join(f"{reason} ({n})" for reason, n in skipped.items()))
+    print(
+        "\nFresh-tyre pace comes from each driver's actual next stint, which a real pit wall "
+        "would not have: treat these as an upper bound."
+    )
+    print(f"full report: {out}")
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -166,6 +256,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         path = plot_degradation(clean, analysis, title, out)
         print(f"saved {path}")
         return 0
+
+    if args.command == "evaluate":
+        return _evaluate(args)
 
     if args.command == "ask":
         from ai_race_engineer.agent import ask

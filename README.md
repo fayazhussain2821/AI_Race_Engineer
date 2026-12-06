@@ -195,6 +195,59 @@ its slope is known, while a short stint can score well by luck. The interval ans
 question that matters for a strategy call: how sure are we about the degradation rate? The
 switch flagged both third-stint MEDIUM fits above, which R² had passed.
 
+## Does it make the right call? Replaying real races
+
+A degradation fit that looks right is not the same as a strategy call that is right. So the
+engine is replayed against what teams actually did: for every pit stop in the 2024 Austrian,
+Hungarian and Italian Grands Prix (115 stops, every driver), it is asked when to stop and scored
+against the real stop lap. The bar from the [roadmap](ROADMAP.md): within ±2 laps on at least
+70% of stints.
+
+```bash
+race-engineer evaluate --year 2024 --circuits Austria Hungary Monza --decision-after 15
+```
+
+**The protocol, and why.** The engine is asked once per stint, a fixed number of laps in (the
+*decision lap*), and fits the current tyres using only laps up to that point. A test fills every
+later lap with absurd times and checks the call does not move. Asking "five laps before the real
+stop" instead would leak the answer, because *when* to ask would depend on when they stopped.
+
+**What it still knows that it shouldn't.** The fresh-tyre model comes from the driver's actual
+next stint, which a real pit wall does not have. These numbers are an **upper bound** on
+real-time accuracy, and every report says so.
+
+**The split that matters.** The optimiser answers "one more stop, then the flag". That is exactly
+the question at a driver's **final** stop and the wrong one at any earlier stop: a two-stopper's
+first stop is not one stop from the flag. Results are grouped that way (the grouping uses
+hindsight; the engine never sees it).
+
+| decision lap | group | engine calls / stops | engine within ±2 laps [95% CI] | engine bias | baseline within ±2 |
+|---|---|---|---|---|---|
+| 15 laps in | final stops | 22 / 59 | **64%** [41%, 82%] | +2.7 laps | 4% |
+| 15 laps in | earlier stops | 18 / 56 | 0% [0%, 0%] | +14.3 laps | 0% |
+| 10 laps in | final stops | 9 / 59 | 33% [0%, 67%] | +6.7 laps | 44% |
+| 10 laps in | earlier stops | 8 / 56 | 12% [0%, 38%] | +14.9 laps | 0% |
+
+The baseline stops halfway through the remaining race. Raw results:
+[`results/`](results/).
+
+**What this says:**
+
+- **At a final stop, the maths is in the right place.** With 15 laps of the stint seen, it lands
+  within two laps of the team on 64% of calls and is biased only +2.7 laps late, far ahead of
+  the baseline. That is still short of the 70% bar, and the interval reaches down to 41%, so the
+  bar is not met.
+- **At earlier stops it is simply wrong** (0%, about 14 laps late), because it is answering a
+  different question. Teams stop early for track position, undercuts and a planned second stop,
+  none of which a single-stop optimiser can see. This is the next thing to model, not noise.
+- **Most of the time it declines to call.** At 10 laps in, the current-tyre fit is too uncertain
+  (wider than ±0.05 s/lap) for 75 of 115 stops, and the engine abstains, as its trust rule
+  says it should. Waiting until 15 laps fixes much of that, but by then 34 of the 115 stops have
+  already happened. A pit wall cannot wait for certainty, which is the case for a prior built from laps
+  the whole field has already run.
+- **Small sample.** 22 final-stop calls across three races. The two decision laps are reported
+  side by side as a description of the trade-off, not tuned to the test set.
+
 ## Setup
 
 ```bash
@@ -228,7 +281,7 @@ to **None** - this is all CPU work.
 | 1. Data layer - FastF1 loading, lap cleaning, fuel correction | ✅ Working on real races |
 | 2. Strategy engine - degradation, crossover, undercut, pit window | ✅ Unit-tested (`uv run pytest`) |
 | 3. Agent layer - LangGraph + 7 MCP tools | ✅ End to end |
-| 4. Evaluation harness - replay and score the calls | ⬜ Next, and the one that matters |
+| 4. Evaluation harness - replay and score the calls | 🟡 Running: 64% within ±2 laps at final stops (upper bound); earlier stops not yet modelled |
 | 5-7. Live timing, voice, sim racing | ⬜ |
 
 See [ROADMAP.md](ROADMAP.md) for detail and [docs/architecture.md](docs/architecture.md) for
