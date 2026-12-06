@@ -33,12 +33,17 @@ Norris, same race, fitted separately:
 | s/lap, ±95% interval | MEDIUM (stint 1) | HARD | MEDIUM (stint 3) |
 |---|---|---|---|
 | **Verstappen** | +0.135 ±0.010 | **+0.100 ±0.015** | +0.199 ±0.103 ⚠ |
-| **Norris** | +0.117 ±0.022 | **+0.097 ±0.011** | +0.238 ±0.111 ⚠ |
+| **Norris** | +0.112 ±0.022 | **+0.092 ±0.011** | +0.233 ±0.111 ⚠ |
 
 Two different cars, two different drivers, fitted independently - and both put the HARD below
 the MEDIUM by a similar margin. For Verstappen the intervals do not overlap. For Norris they do,
 so his fit on its own does not establish the ordering; it agrees in direction, which is
 supporting evidence rather than a second proof.
+
+Norris retired after his lap-64 collision with Verstappen. An earlier version of the fuel model
+burned each car's fuel over its *own* laps, so it had Norris running dry by lap 64 instead of
+lap 71 and over-corrected every lap he did complete. Burning fuel over the scheduled race
+distance moved his figures by about 0.005 s/lap; the table above uses the corrected model.
 
 The third stint is where the intervals earn their keep. Both drivers appear to degrade faster
 on their second MEDIUM set, which would fit a hotter track and older tyres late on. But those
@@ -172,9 +177,9 @@ VER: 63 clean laps (8 dropped as unrepresentative)
   Stint 4 SOFT      laps 65-71  deg -0.553 ±1.510 s/lap  base 73.19s  R²=0.31  ⚠ weak fit
 
 NOR: 58 clean laps (6 dropped as unrepresentative)
-  Stint 1 MEDIUM    laps  1-23  deg +0.117 ±0.022 s/lap  base 66.82s  R²=0.87
-  Stint 2 HARD      laps 24-51  deg +0.097 ±0.011 s/lap  base 67.32s  R²=0.93
-  Stint 3 MEDIUM    laps 52-64  deg +0.238 ±0.111 s/lap  base 67.32s  R²=0.72  ⚠ weak fit
+  Stint 1 MEDIUM    laps  1-23  deg +0.112 ±0.022 s/lap  base 66.82s  R²=0.86
+  Stint 2 HARD      laps 24-51  deg +0.092 ±0.011 s/lap  base 67.21s  R²=0.93
+  Stint 3 MEDIUM    laps 52-64  deg +0.233 ±0.111 s/lap  base 67.06s  R²=0.71  ⚠ weak fit
 ```
 
 The HARD compound degrading slower than the MEDIUM isn't hard-coded - it falls out of the fit.
