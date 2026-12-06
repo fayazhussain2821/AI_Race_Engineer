@@ -10,19 +10,11 @@ Run directly:
 from mcp.server.fastmcp import FastMCP
 
 from ai_race_engineer.analysis import analyse_driver, race_report
-from ai_race_engineer.data.session import get_stints, load_session, session_summary
+from ai_race_engineer.data.session import cached_session, get_stints, session_summary
 
 mcp = FastMCP("f1-data")
 
-# Loading a session takes seconds even warm, so keep them around.
-_session_cache: dict[tuple[int, str, str], object] = {}
-
-
-def _get(year: int, circuit: str, session_type: str = "R"):
-    key = (year, circuit.lower(), session_type.upper())
-    if key not in _session_cache:
-        _session_cache[key] = load_session(year, circuit, session_type)
-    return _session_cache[key]
+_get = cached_session
 
 
 @mcp.tool()

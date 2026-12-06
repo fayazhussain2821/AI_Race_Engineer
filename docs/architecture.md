@@ -78,7 +78,7 @@ a latency disaster. The fast loop reads telemetry directly.
 | Server | Tools | LLM involved? |
 |---|---|---|
 | `f1-data` | `get_session`, `get_laps`, `get_telemetry`, `get_stints`, `compare_drivers` | No |
-| `strategy` | `simulate_pit_window`, `undercut_delta`, `tyre_crossover`, `monte_carlo_race` | No |
+| `strategy` | `simulate_pit_window`, `simulate_undercut`, `tyre_crossover` — all take drivers and stint numbers and look the fits up themselves; the LLM never types a lap time in | No |
 | `regs` | `check_penalty`, `pit_rules`, `tyre_allocation` | No |
 
 Why MCP rather than plain LangChain tools? Three concrete payoffs:

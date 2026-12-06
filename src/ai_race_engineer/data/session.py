@@ -12,6 +12,7 @@ Everything downstream assumes this module did its job.
 """
 
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -118,6 +119,20 @@ def load_session(
     session = fastf1.get_session(year, circuit, session_type)
     session.load(laps=True, telemetry=with_telemetry, weather=True, messages=True)
     return session
+
+
+@lru_cache(maxsize=8)
+def _cached_session(year: int, circuit: str, session_type: str):
+    return load_session(year, circuit, session_type)
+
+
+def cached_session(year: int, circuit: str, session_type: str = "R"):
+    """``load_session``, kept in memory. Loading takes seconds even from the disk cache.
+
+    Shared by both MCP servers, so asking the data server and the strategy server about
+    the same race loads it once per process, not once per tool call.
+    """
+    return _cached_session(year, circuit.strip().lower(), session_type.strip().upper())
 
 
 def _driver_laps(session, driver: str) -> pd.DataFrame:

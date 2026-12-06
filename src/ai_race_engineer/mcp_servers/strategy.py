@@ -1,7 +1,13 @@
-"""Strategy MCP server — pure math, zero LLM.
+"""Strategy MCP server — deterministic maths, zero LLM.
 
-Because there is no model in here, this server can be unit-tested against known races
-and debugged standalone in Claude Desktop or Claude Code.
+Every tool takes a race, drivers and **stint numbers**, and looks the fitted degradation up
+itself. None of them accepts a lap time or a degradation rate as an argument: those used to
+be typed in by the LLM from an earlier tool result, which invited transcription errors and
+threw away whether the fit could be trusted (see ``ai_race_engineer.grounded``).
+
+Each answer comes with a range computed across the 95% intervals of the fits it used, the
+fits themselves, and the assumptions (pit loss, gap). Untrusted fits are refused unless
+``allow_untrusted`` is set, and the refusal says why.
 
 Run directly:
     uv run python -m ai_race_engineer.mcp_servers.strategy
@@ -9,114 +15,139 @@ Run directly:
 
 from mcp.server.fastmcp import FastMCP
 
-from ai_race_engineer.models.pitstop import (
-    DEFAULT_PIT_LOSS_S,
-    optimal_stop_lap,
-    undercut_delta,
-)
-from ai_race_engineer.models.tyre import DegradationFit, compound_crossover_lap
+from ai_race_engineer import grounded
+from ai_race_engineer.analysis import analyse_driver
+from ai_race_engineer.data.session import cached_session, race_distance_laps, session_summary
+from ai_race_engineer.strategy_report import pit_loss_for
 
 mcp = FastMCP("race-strategy")
 
 
-def _fit(base_pace_s: float, deg_rate_s_per_lap: float) -> DegradationFit:
-    """Build a fit from the two parameters the agent actually reasons about."""
-    return DegradationFit(
-        base_pace_s=base_pace_s,
-        deg_rate_s_per_lap=deg_rate_s_per_lap,
-        curvature_s_per_lap2=0.0,
-        r_squared=1.0,
-        n_laps=0,
-    )
+def _analysis(year: int, circuit: str, driver: str, session_type: str):
+    return analyse_driver(cached_session(year, circuit, session_type), driver)
+
+
+def _pit_loss(session, override: float | None) -> float:
+    """The caller's figure if given, else the circuit's — looked up by the venue FastF1
+    reports ("Spielberg"), not by whatever name the caller used to load it ("Austria")."""
+    return override if override is not None else pit_loss_for(session_summary(session)["circuit"])
+
+
+def _safely(compute) -> dict:
+    """A refused or impossible request comes back as a reason, not a stack trace."""
+    try:
+        return compute()
+    except grounded.FitUnavailable as exc:
+        return {"error": "fit unavailable", "reason": str(exc)}
+    except ValueError as exc:
+        return {"error": "invalid request", "reason": str(exc)}
 
 
 @mcp.tool()
 def tyre_crossover(
-    soft_base_s: float,
-    soft_deg_s_per_lap: float,
-    hard_base_s: float,
-    hard_deg_s_per_lap: float,
+    year: int,
+    circuit: str,
+    driver_a: str,
+    stint_a: int,
+    driver_b: str,
+    stint_b: int,
     max_laps: int = 60,
+    allow_untrusted: bool = False,
+    session_type: str = "R",
 ) -> dict:
-    """Find the stint length at which the harder compound becomes cumulatively quicker.
+    """Stint length past which the compound that is slower when new becomes quicker overall.
 
-    Args:
-        soft_base_s: Softer compound lap time at zero tyre age.
-        soft_deg_s_per_lap: Softer compound degradation rate.
-        hard_base_s: Harder compound lap time at zero tyre age.
-        hard_deg_s_per_lap: Harder compound degradation rate.
-        max_laps: Search horizon.
+    Compares two fitted stints, e.g. VER stint 1 (MEDIUM) against VER stint 2 (HARD). Get the
+    stint numbers from ``get_degradation`` first.
     """
-    soft = _fit(soft_base_s, soft_deg_s_per_lap)
-    hard = _fit(hard_base_s, hard_deg_s_per_lap)
-    crossover = compound_crossover_lap(soft, hard, max_laps=max_laps)
-    return {
-        "crossover_lap": crossover,
-        "interpretation": (
-            f"The harder compound is quicker overall for stints longer than {crossover} laps."
-            if crossover
-            else f"The softer compound stays quicker for all stints up to {max_laps} laps."
-        ),
-    }
+    return _safely(
+        lambda: grounded.crossover(
+            _analysis(year, circuit, driver_a, session_type),
+            stint_a,
+            _analysis(year, circuit, driver_b, session_type),
+            stint_b,
+            max_laps=max_laps,
+            allow_untrusted=allow_untrusted,
+        )
+    )
 
 
 @mcp.tool()
 def simulate_undercut(
-    our_fresh_base_s: float,
-    our_fresh_deg_s_per_lap: float,
-    rival_base_s: float,
-    rival_deg_s_per_lap: float,
+    year: int,
+    circuit: str,
+    driver: str,
+    fresh_stint: int,
+    rival: str,
+    rival_stint: int,
     rival_tyre_age: int,
     gap_to_rival_s: float,
-    pit_loss_s: float = DEFAULT_PIT_LOSS_S,
     laps_before_rival_stops: int = 2,
+    pit_loss_s: float | None = None,
+    allow_untrusted: bool = False,
+    session_type: str = "R",
 ) -> dict:
-    """Model an undercut: we box now, the rival boxes a few laps later.
+    """Would an undercut on ``rival`` work? We box now, the rival boxes a few laps later.
 
-    Returns the net gain in seconds once both have stopped. Positive means we emerge
-    ahead. ``rival_must_stay_out_laps`` says how long the rival would have to stay out
-    for it to work (0 = it already works, null = not within 20 laps).
+    Args:
+        fresh_stint: The ``driver`` stint whose fit models the fresh tyres we would fit.
+        rival_stint: The rival's current stint.
+        rival_tyre_age: How old the rival's tyres are now, in laps.
+        gap_to_rival_s: Our gap to them. Positive means they are ahead.
+        pit_loss_s: Pit lane loss. Defaults to the circuit's figure.
+
+    Returns the net gain once both have stopped, its range across the fits' intervals, and a
+    verdict that is "works" or "fails" only if it holds across that whole range.
     """
-    result = undercut_delta(
-        our_fresh=_fit(our_fresh_base_s, our_fresh_deg_s_per_lap),
-        rival_current=_fit(rival_base_s, rival_deg_s_per_lap),
-        rival_tyre_age=rival_tyre_age,
-        gap_to_rival_s=gap_to_rival_s,
-        pit_loss_s=pit_loss_s,
-        laps_before_rival_stops=laps_before_rival_stops,
+    session = cached_session(year, circuit, session_type)
+    return _safely(
+        lambda: grounded.undercut(
+            analyse_driver(session, driver),
+            fresh_stint,
+            analyse_driver(session, rival),
+            rival_stint,
+            rival_tyre_age=rival_tyre_age,
+            gap_to_rival_s=gap_to_rival_s,
+            pit_loss_s=_pit_loss(session, pit_loss_s),
+            laps_before_rival_stops=laps_before_rival_stops,
+            allow_untrusted=allow_untrusted,
+        )
     )
-    return {
-        "net_gain_s": round(result.net_gain_s, 3),
-        "works": result.works,
-        "rival_must_stay_out_laps": result.rival_must_stay_out_laps,
-    }
 
 
 @mcp.tool()
 def simulate_pit_window(
-    current_base_s: float,
-    current_deg_s_per_lap: float,
-    fresh_base_s: float,
-    fresh_deg_s_per_lap: float,
+    year: int,
+    circuit: str,
+    driver: str,
+    current_stint: int,
+    fresh_stint: int,
     current_lap: int,
-    total_laps: int,
     current_tyre_age: int,
-    pit_loss_s: float = DEFAULT_PIT_LOSS_S,
+    pit_loss_s: float | None = None,
+    allow_untrusted: bool = False,
+    session_type: str = "R",
 ) -> dict:
-    """Find the stop lap that minimises total remaining race time."""
-    best_lap, total_time = optimal_stop_lap(
-        current_fit=_fit(current_base_s, current_deg_s_per_lap),
-        fresh_fit=_fit(fresh_base_s, fresh_deg_s_per_lap),
-        current_lap=current_lap,
-        total_laps=total_laps,
-        current_tyre_age=current_tyre_age,
-        pit_loss_s=pit_loss_s,
+    """The stop lap that minimises remaining race time, with the range it moves across.
+
+    Args:
+        current_stint: The stint the driver is on now.
+        fresh_stint: The stint whose fit models the tyres they would switch to.
+        pit_loss_s: Pit lane loss. Defaults to the circuit's figure.
+    """
+    session = cached_session(year, circuit, session_type)
+    return _safely(
+        lambda: grounded.pit_window(
+            analyse_driver(session, driver),
+            current_stint,
+            fresh_stint,
+            current_lap=current_lap,
+            current_tyre_age=current_tyre_age,
+            total_laps=race_distance_laps(session),
+            pit_loss_s=_pit_loss(session, pit_loss_s),
+            allow_untrusted=allow_untrusted,
+        )
     )
-    return {
-        "optimal_stop_lap": best_lap,
-        "total_remaining_time_s": round(total_time, 2),
-        "laps_from_now": best_lap - current_lap,
-    }
 
 
 def main() -> None:
