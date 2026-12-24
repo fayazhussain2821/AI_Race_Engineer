@@ -245,7 +245,8 @@ The baseline stops halfway through the remaining race. Raw results: [`results/`]
 - **It often declines to call.** At 15 laps in, 30 stops have a current-tyre fit too uncertain
   to act on, and 34 stops have already happened. At 10 laps in, 75 of 115 calls are declined.
   A pit wall cannot wait for certainty.
-- **Small sample.** Three races, 22-29 final-stop calls. Intervals are wide.
+- **Small sample.** Three races, 22-29 final-stop calls. Intervals are wide. More races need an
+  F1TV login since October 2026 (see Setup); the harness skips any race it cannot load.
 
 ## Setup
 
@@ -253,6 +254,12 @@ The baseline stops halfway through the remaining race. Raw results: [`results/`]
 uv sync
 cp .env.example .env      # add ANTHROPIC_API_KEY - only needed for the agent
 ```
+
+**Race data access changed in October 2026.** Formula 1 now requires an F1TV Access login to
+download timing data. Races already in the local FastF1 cache work offline; any other race needs
+FastF1 3.9 or newer and an F1TV sign-in (see [docs/apis.md](docs/apis.md)). Without it the CLI
+stops with a clear message rather than a stack trace. This is also why the evaluation below
+covers the three races that were cached before the change.
 
 ## Usage
 
@@ -280,8 +287,12 @@ to **None** - this is all CPU work.
 | 1. Data layer - FastF1 loading, lap cleaning, fuel correction | ✅ Working on real races |
 | 2. Strategy engine - degradation, crossover, undercut, pit window | ✅ Unit-tested (`uv run pytest`) |
 | 3. Agent layer - LangGraph + 7 MCP tools | ✅ End to end |
-| 4. Evaluation harness - replay and score the calls | 🟡 Running: 21% within ±2 laps at final stops in real time (64% with a perfect fresh-tyre model) |
+| 4. Evaluation harness - replay and score the calls | ✅ Built and measured: 21% within ±2 laps at final stops in real time (64% with a perfect fresh-tyre model); bar of 70% not met |
 | 5-7. Live timing, voice, sim racing | ⬜ |
+
+**Next, in order of measured value:** a better fresh-tyre model (the evaluation shows it is the
+bottleneck: 6 of 22 final stops right with the field model against 14 of 22 with a perfect one),
+then a two-stop optimiser for earlier stops, then more races.
 
 See [ROADMAP.md](ROADMAP.md) for detail and [docs/architecture.md](docs/architecture.md) for
 the design.
@@ -297,7 +308,7 @@ uv run ruff check  # lint
 
 | Source | Cost | Used for |
 |---|---|---|
-| [FastF1](https://docs.fastf1.dev/) | Free, no key | Telemetry, laps, stints (2018→) |
+| [FastF1](https://docs.fastf1.dev/) | F1TV Access login for uncached sessions (since Oct 2026) | Telemetry, laps, stints (2018→) |
 | [Jolpica-F1](https://github.com/jolpica/jolpica-f1) | Free, no key | Results and standings (1950→) |
 | [OpenF1](https://openf1.org/) | Free historical / paid live | Real-time timing |
 | [Anthropic API](https://platform.claude.com/) | Paid | The reasoning layer |

@@ -26,6 +26,11 @@ class Settings:
         default_factory=lambda: Path(os.getenv("FASTF1_CACHE_DIR", "./cache"))
     )
     openf1_api_key: str | None = field(default_factory=lambda: os.getenv("OPENF1_API_KEY"))
+    # Where race data comes from: "fastf1" (needs an F1TV login for uncached races since
+    # October 2026) or "openf1" (free, no login, 2023 onwards). See data/openf1.py.
+    data_source: str = field(
+        default_factory=lambda: os.getenv("RACE_DATA_SOURCE", "fastf1").strip().lower()
+    )
 
     def require_anthropic_key(self) -> str:
         if not self.anthropic_api_key:

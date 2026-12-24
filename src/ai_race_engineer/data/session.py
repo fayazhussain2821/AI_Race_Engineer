@@ -93,12 +93,16 @@ def _enable_cache(cache_dir: Path | None = None) -> None:
     fastf1.Cache.enable_cache(str(path))
 
 
+DATA_SOURCES = ("fastf1", "openf1")
+
+
 def load_session(
     year: int,
     circuit: str,
     session_type: str = "R",
     with_telemetry: bool = False,
     cache_dir: Path | None = None,
+    source: str | None = None,
 ):
     """Load an F1 session.
 
@@ -109,10 +113,19 @@ def load_session(
         with_telemetry: Load full car telemetry. Much slower and not needed for
             strategy work — laps and stints are enough.
         cache_dir: Override the cache location.
+        source: "fastf1" or "openf1". Defaults to the ``RACE_DATA_SOURCE`` setting.
 
     Returns:
-        A loaded ``fastf1.core.Session``.
+        A loaded ``fastf1.core.Session``, or an ``OpenF1Session`` with the same shape.
     """
+    source = (source or settings.data_source).lower()
+    if source not in DATA_SOURCES:
+        raise ValueError(f"unknown data source {source!r}; choose from {', '.join(DATA_SOURCES)}")
+    if source == "openf1":
+        from ai_race_engineer.data.openf1 import load_openf1_session
+
+        return load_openf1_session(year, circuit, session_type)
+
     import fastf1
     from fastf1.exceptions import DataNotLoadedError
 
@@ -127,14 +140,15 @@ def load_session(
         raise RuntimeError(
             f"FastF1 could not download {year} {circuit} ({session_type}) and it is not in the "
             "local cache. The F1 timing service (livetiming.formula1.com) may be unreachable: "
-            "check your connection or VPN, or try again later."
+            "check your connection or VPN, or try again later. Since October 2026 it also needs "
+            "an F1TV login; RACE_DATA_SOURCE=openf1 (or --source openf1) uses free data instead."
         ) from exc
     return session
 
 
 @lru_cache(maxsize=8)
-def _cached_session(year: int, circuit: str, session_type: str):
-    return load_session(year, circuit, session_type)
+def _cached_session(year: int, circuit: str, session_type: str, source: str):
+    return load_session(year, circuit, session_type, source=source)
 
 
 def cached_session(year: int, circuit: str, session_type: str = "R"):
@@ -143,7 +157,9 @@ def cached_session(year: int, circuit: str, session_type: str = "R"):
     Shared by both MCP servers, so asking the data server and the strategy server about
     the same race loads it once per process, not once per tool call.
     """
-    return _cached_session(year, circuit.strip().lower(), session_type.strip().upper())
+    return _cached_session(
+        year, circuit.strip().lower(), session_type.strip().upper(), settings.data_source
+    )
 
 
 def _driver_laps(session, driver: str) -> pd.DataFrame:

@@ -24,6 +24,12 @@ def build_parser() -> argparse.ArgumentParser:
     analyse.add_argument("--drivers", nargs="+", required=True, help="e.g. VER NOR LEC")
     analyse.add_argument("--session", default="R")
     analyse.add_argument(
+        "--source",
+        choices=["fastf1", "openf1"],
+        help="race data: fastf1 (F1TV login for uncached races) or openf1 (free). "
+        "Default: RACE_DATA_SOURCE, else fastf1",
+    )
+    analyse.add_argument(
         "--fit-fuel",
         action="store_true",
         help="Estimate the fuel effect from this race instead of the global constant "
@@ -37,12 +43,24 @@ def build_parser() -> argparse.ArgumentParser:
     strat.add_argument("--circuit", required=True)
     strat.add_argument("--drivers", nargs="+", required=True)
     strat.add_argument("--session", default="R")
+    strat.add_argument(
+        "--source",
+        choices=["fastf1", "openf1"],
+        help="race data: fastf1 (F1TV login for uncached races) or openf1 (free). "
+        "Default: RACE_DATA_SOURCE, else fastf1",
+    )
 
     plot = sub.add_parser("plot", help="Save a degradation chart as PNG (no API key needed)")
     plot.add_argument("--year", type=int, required=True)
     plot.add_argument("--circuit", required=True)
     plot.add_argument("--driver", required=True)
     plot.add_argument("--session", default="R")
+    plot.add_argument(
+        "--source",
+        choices=["fastf1", "openf1"],
+        help="race data: fastf1 (F1TV login for uncached races) or openf1 (free). "
+        "Default: RACE_DATA_SOURCE, else fastf1",
+    )
     plot.add_argument(
         "--out", default=None, help="Output path (default: ./plots/<race>_<driver>.png)"
     )
@@ -62,6 +80,12 @@ def build_parser() -> argparse.ArgumentParser:
     ev.add_argument("--circuits", nargs="+", required=True, help="e.g. Austria Hungary Monza")
     ev.add_argument("--drivers", nargs="*", help="default: every driver in each race")
     ev.add_argument("--session", default="R")
+    ev.add_argument(
+        "--source",
+        choices=["fastf1", "openf1"],
+        help="race data: fastf1 (F1TV login for uncached races) or openf1 (free). "
+        "Default: RACE_DATA_SOURCE, else fastf1",
+    )
     ev.add_argument(
         "--decision-after",
         type=int,
@@ -129,6 +153,7 @@ def _evaluate(args) -> int:
 
     from ai_race_engineer import evaluation
     from ai_race_engineer.analysis import analyse_driver
+    from ai_race_engineer.config import settings
     from ai_race_engineer.data.session import (
         clean_laps_for_driver,
         get_stints,
@@ -194,6 +219,7 @@ def _evaluate(args) -> int:
             "circuits": args.circuits,
             "decision_after_laps": args.decision_after,
             "tolerance_laps": args.tolerance,
+            "data_source": settings.data_source,
             "fresh_tyre_model": (
                 "field: laps the field has run up to the decision lap (real time)"
                 if args.fresh_model == "field"
@@ -228,6 +254,12 @@ def _evaluate(args) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+
+    if getattr(args, "source", None):
+        # One switch for every loader below, including the cached one the MCP tools use.
+        from ai_race_engineer.config import settings
+
+        object.__setattr__(settings, "data_source", args.source)
 
     if args.command == "serve-strategy":
         from ai_race_engineer.mcp_servers.strategy import main as serve
