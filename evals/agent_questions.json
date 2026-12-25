@@ -1,0 +1,883 @@
+[
+  {
+    "id": "ver-hard-wear",
+    "category": "read",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER",
+      "NOR"
+    ],
+    "question": "How fast did Verstappen's hard tyres wear in stint 2, in seconds per lap?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0.0011
+    },
+    "truth": {
+      "tool": "get_degradation",
+      "args": {
+        "driver": "VER"
+      },
+      "field": "stints.1.deg_rate_s_per_lap"
+    }
+  },
+  {
+    "id": "nor-worse-tyre",
+    "category": "read",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER",
+      "NOR"
+    ],
+    "question": "Did Norris's tyres wear faster in stint 1 on the medium or in stint 2 on the hard, going by the fitted rates?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "medium",
+        "hard"
+      ]
+    },
+    "truth": {
+      "value": "medium"
+    }
+  },
+  {
+    "id": "nor-clean-laps",
+    "category": "read",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER",
+      "NOR"
+    ],
+    "question": "How many clean laps does Norris have in this race?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "get_degradation",
+      "args": {
+        "driver": "NOR"
+      },
+      "field": "total_clean_laps"
+    }
+  },
+  {
+    "id": "lec-hard-wear",
+    "category": "read",
+    "year": 2024,
+    "circuit": "Monza",
+    "drivers": [
+      "LEC",
+      "SAI"
+    ],
+    "question": "How fast did Leclerc's hard tyres wear in stint 2, in seconds per lap?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0.0011
+    },
+    "truth": {
+      "tool": "get_degradation",
+      "args": {
+        "driver": "LEC"
+      },
+      "field": "stints.1.deg_rate_s_per_lap"
+    }
+  },
+  {
+    "id": "ver-monza-start",
+    "category": "read",
+    "year": 2024,
+    "circuit": "Monza",
+    "drivers": [
+      "VER"
+    ],
+    "question": "Which tyre did Verstappen start the race on?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "soft",
+        "medium",
+        "hard"
+      ]
+    },
+    "truth": {
+      "tool": "get_driver_stints",
+      "args": {
+        "driver": "VER"
+      },
+      "field": "stints.0.compound"
+    }
+  },
+  {
+    "id": "ham-monza-stops",
+    "category": "read",
+    "year": 2024,
+    "circuit": "Monza",
+    "drivers": [
+      "HAM",
+      "RUS"
+    ],
+    "question": "How many times did Hamilton change tyres in this race?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "value": 2
+    }
+  },
+  {
+    "id": "rus-wear",
+    "category": "look up",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER",
+      "NOR"
+    ],
+    "question": "How fast did Russell's tyres wear in stint 2, in seconds per lap?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0.0011
+    },
+    "truth": {
+      "tool": "get_degradation",
+      "args": {
+        "driver": "RUS"
+      },
+      "field": "stints.1.deg_rate_s_per_lap"
+    },
+    "tools_any": [
+      "get_degradation",
+      "compare_drivers"
+    ],
+    "args": {
+      "driver": "RUS"
+    }
+  },
+  {
+    "id": "pia-stint-end",
+    "category": "look up",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER"
+    ],
+    "question": "On which lap did Piastri's first stint end?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "get_driver_stints",
+      "args": {
+        "driver": "PIA"
+      },
+      "field": "stints.0.end_lap"
+    },
+    "tools_any": [
+      "get_degradation",
+      "compare_drivers",
+      "get_driver_stints"
+    ],
+    "args": {
+      "driver": "PIA"
+    }
+  },
+  {
+    "id": "pia-ham-final",
+    "category": "look up",
+    "year": 2024,
+    "circuit": "Hungary",
+    "drivers": [
+      "NOR"
+    ],
+    "question": "In their third stints, whose tyres wore faster by the fitted rates: Piastri's or Hamilton's?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "piastri",
+        "hamilton"
+      ]
+    },
+    "truth": {
+      "value": "piastri"
+    },
+    "tools_any": [
+      "get_degradation",
+      "compare_drivers"
+    ]
+  },
+  {
+    "id": "tsu-stints",
+    "category": "look up",
+    "year": 2024,
+    "circuit": "Hungary",
+    "drivers": [
+      "NOR",
+      "PIA"
+    ],
+    "question": "How many stints did Tsunoda run?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "value": 2
+    },
+    "tools_any": [
+      "get_degradation",
+      "compare_drivers",
+      "get_driver_stints"
+    ],
+    "args": {
+      "driver": "TSU"
+    }
+  },
+  {
+    "id": "sai-monza-wear",
+    "category": "look up",
+    "year": 2024,
+    "circuit": "Monza",
+    "drivers": [
+      "VER"
+    ],
+    "question": "How fast did Sainz's hard tyres wear in stint 2, in seconds per lap?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0.0011
+    },
+    "truth": {
+      "tool": "get_degradation",
+      "args": {
+        "driver": "SAI"
+      },
+      "field": "stints.1.deg_rate_s_per_lap"
+    },
+    "tools_any": [
+      "get_degradation",
+      "compare_drivers"
+    ],
+    "args": {
+      "driver": "SAI"
+    }
+  },
+  {
+    "id": "ver-cross",
+    "category": "crossover",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER"
+    ],
+    "question": "Compare Verstappen's stint 1 tyres with the stint 2 tyres. As a best estimate, after how many laps does the tyre that is slower when new become quicker overall?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "tyre_crossover",
+      "args": {
+        "driver_a": "VER",
+        "stint_a": 1,
+        "driver_b": "VER",
+        "stint_b": 2
+      },
+      "field": "crossover_lap"
+    },
+    "tools_any": [
+      "tyre_crossover"
+    ]
+  },
+  {
+    "id": "ham-cross",
+    "category": "crossover",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "HAM"
+    ],
+    "question": "Compare Hamilton's stint 1 tyres with the stint 2 tyres. As a best estimate, after how many laps does the tyre that is slower when new become quicker overall?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "tyre_crossover",
+      "args": {
+        "driver_a": "HAM",
+        "stint_a": 1,
+        "driver_b": "HAM",
+        "stint_b": 2
+      },
+      "field": "crossover_lap"
+    },
+    "tools_any": [
+      "tyre_crossover"
+    ]
+  },
+  {
+    "id": "sai-hun-cross",
+    "category": "crossover",
+    "year": 2024,
+    "circuit": "Hungary",
+    "drivers": [
+      "SAI"
+    ],
+    "question": "Compare Sainz's stint 3 tyres with the stint 2 tyres. As a best estimate, after how many laps does the tyre that is slower when new become quicker overall?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "tyre_crossover",
+      "args": {
+        "driver_a": "SAI",
+        "stint_a": 3,
+        "driver_b": "SAI",
+        "stint_b": 2
+      },
+      "field": "crossover_lap"
+    },
+    "tools_any": [
+      "tyre_crossover"
+    ]
+  },
+  {
+    "id": "sai-no-cross",
+    "category": "crossover",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "SAI"
+    ],
+    "question": "Compare Sainz's stint 1 tyres with the stint 2 tyres. On the best estimate, does the tyre that is slower when new become quicker overall within 60 laps?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "yes",
+        "no"
+      ]
+    },
+    "truth": {
+      "value": "no"
+    },
+    "tools_any": [
+      "tyre_crossover"
+    ]
+  },
+  {
+    "id": "nor-ver-under",
+    "category": "undercut",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "NOR",
+      "VER"
+    ],
+    "question": "Norris is 1.0 seconds behind Verstappen. Verstappen is on the stint 1 tyres, now 20 laps old, and will stop 2 laps after us. Use Norris's stint 2 tyres as the model for our new set. Does the undercut work?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "works",
+        "fails",
+        "too close to call"
+      ]
+    },
+    "truth": {
+      "tool": "simulate_undercut",
+      "args": {
+        "driver": "NOR",
+        "fresh_stint": 2,
+        "rival": "VER",
+        "rival_stint": 1,
+        "rival_tyre_age": 20,
+        "gap_to_rival_s": 1.0
+      },
+      "field": "verdict"
+    },
+    "tools_any": [
+      "simulate_undercut"
+    ],
+    "args": {
+      "driver": "NOR",
+      "fresh_stint": 2,
+      "rival": "VER",
+      "rival_stint": 1,
+      "rival_tyre_age": 20,
+      "gap_to_rival_s": 1.0
+    }
+  },
+  {
+    "id": "ver-nor-close",
+    "category": "undercut",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER",
+      "NOR"
+    ],
+    "question": "Verstappen is 3.0 seconds behind Norris. Norris is on the stint 1 tyres, now 20 laps old, and will stop 2 laps after us. Use Verstappen's stint 2 tyres as the model for our new set. Does the undercut work?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "works",
+        "fails",
+        "too close to call"
+      ]
+    },
+    "truth": {
+      "tool": "simulate_undercut",
+      "args": {
+        "driver": "VER",
+        "fresh_stint": 2,
+        "rival": "NOR",
+        "rival_stint": 1,
+        "rival_tyre_age": 20,
+        "gap_to_rival_s": 3.0
+      },
+      "field": "verdict"
+    },
+    "tools_any": [
+      "simulate_undercut"
+    ],
+    "args": {
+      "driver": "VER",
+      "fresh_stint": 2,
+      "rival": "NOR",
+      "rival_stint": 1,
+      "rival_tyre_age": 20,
+      "gap_to_rival_s": 3.0
+    }
+  },
+  {
+    "id": "nor-ver-fail",
+    "category": "undercut",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "NOR",
+      "VER"
+    ],
+    "question": "Norris is 5.0 seconds behind Verstappen. Verstappen is on the stint 1 tyres, now 20 laps old, and will stop 2 laps after us. Use Norris's stint 2 tyres as the model for our new set. Does the undercut work?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "works",
+        "fails",
+        "too close to call"
+      ]
+    },
+    "truth": {
+      "tool": "simulate_undercut",
+      "args": {
+        "driver": "NOR",
+        "fresh_stint": 2,
+        "rival": "VER",
+        "rival_stint": 1,
+        "rival_tyre_age": 20,
+        "gap_to_rival_s": 5.0
+      },
+      "field": "verdict"
+    },
+    "tools_any": [
+      "simulate_undercut"
+    ],
+    "args": {
+      "driver": "NOR",
+      "fresh_stint": 2,
+      "rival": "VER",
+      "rival_stint": 1,
+      "rival_tyre_age": 20,
+      "gap_to_rival_s": 5.0
+    }
+  },
+  {
+    "id": "pia-nor-close",
+    "category": "undercut",
+    "year": 2024,
+    "circuit": "Hungary",
+    "drivers": [
+      "PIA",
+      "NOR"
+    ],
+    "question": "Piastri is 3.0 seconds behind Norris. Norris is on the stint 2 tyres, now 20 laps old, and will stop 2 laps after us. Use Piastri's stint 3 tyres as the model for our new set. Does the undercut work?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "works",
+        "fails",
+        "too close to call"
+      ]
+    },
+    "truth": {
+      "tool": "simulate_undercut",
+      "args": {
+        "driver": "PIA",
+        "fresh_stint": 3,
+        "rival": "NOR",
+        "rival_stint": 2,
+        "rival_tyre_age": 20,
+        "gap_to_rival_s": 3.0
+      },
+      "field": "verdict"
+    },
+    "tools_any": [
+      "simulate_undercut"
+    ],
+    "args": {
+      "driver": "PIA",
+      "fresh_stint": 3,
+      "rival": "NOR",
+      "rival_stint": 2,
+      "rival_tyre_age": 20,
+      "gap_to_rival_s": 3.0
+    }
+  },
+  {
+    "id": "nor-pia-fail",
+    "category": "undercut",
+    "year": 2024,
+    "circuit": "Hungary",
+    "drivers": [
+      "NOR",
+      "PIA"
+    ],
+    "question": "Norris is 5.0 seconds behind Piastri. Piastri is on the stint 1 tyres, now 20 laps old, and will stop 2 laps after us. Use Norris's stint 2 tyres as the model for our new set. Does the undercut work?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "works",
+        "fails",
+        "too close to call"
+      ]
+    },
+    "truth": {
+      "tool": "simulate_undercut",
+      "args": {
+        "driver": "NOR",
+        "fresh_stint": 2,
+        "rival": "PIA",
+        "rival_stint": 1,
+        "rival_tyre_age": 20,
+        "gap_to_rival_s": 5.0
+      },
+      "field": "verdict"
+    },
+    "tools_any": [
+      "simulate_undercut"
+    ],
+    "args": {
+      "driver": "NOR",
+      "fresh_stint": 2,
+      "rival": "PIA",
+      "rival_stint": 1,
+      "rival_tyre_age": 20,
+      "gap_to_rival_s": 5.0
+    }
+  },
+  {
+    "id": "lec-sai-under",
+    "category": "undercut",
+    "year": 2024,
+    "circuit": "Monza",
+    "drivers": [
+      "LEC",
+      "SAI"
+    ],
+    "question": "Leclerc is 1.0 seconds behind Sainz. Sainz is on the stint 1 tyres, now 20 laps old, and will stop 2 laps after us. Use Leclerc's stint 2 tyres as the model for our new set. Does the undercut work?",
+    "answer": {
+      "type": "choice",
+      "options": [
+        "works",
+        "fails",
+        "too close to call"
+      ]
+    },
+    "truth": {
+      "tool": "simulate_undercut",
+      "args": {
+        "driver": "LEC",
+        "fresh_stint": 2,
+        "rival": "SAI",
+        "rival_stint": 1,
+        "rival_tyre_age": 20,
+        "gap_to_rival_s": 1.0
+      },
+      "field": "verdict"
+    },
+    "tools_any": [
+      "simulate_undercut"
+    ],
+    "args": {
+      "driver": "LEC",
+      "fresh_stint": 2,
+      "rival": "SAI",
+      "rival_stint": 1,
+      "rival_tyre_age": 20,
+      "gap_to_rival_s": 1.0
+    }
+  },
+  {
+    "id": "ver-window",
+    "category": "pit window",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER"
+    ],
+    "question": "It is lap 15 and Verstappen is on the stint 1 tyres, 15 laps old. Use the stint 2 tyres as the model for the new set. Which lap is best to stop on?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "simulate_pit_window",
+      "args": {
+        "driver": "VER",
+        "current_stint": 1,
+        "fresh_stint": 2,
+        "current_lap": 15,
+        "current_tyre_age": 15
+      },
+      "field": "optimal_stop_lap"
+    },
+    "tools_any": [
+      "simulate_pit_window"
+    ],
+    "args": {
+      "driver": "VER",
+      "current_stint": 1,
+      "fresh_stint": 2,
+      "current_lap": 15,
+      "current_tyre_age": 15
+    }
+  },
+  {
+    "id": "pia-window",
+    "category": "pit window",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "PIA"
+    ],
+    "question": "It is lap 40 and Piastri is on the stint 2 tyres, 15 laps old. Use the stint 3 tyres as the model for the new set. Which lap is best to stop on?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "simulate_pit_window",
+      "args": {
+        "driver": "PIA",
+        "current_stint": 2,
+        "fresh_stint": 3,
+        "current_lap": 40,
+        "current_tyre_age": 15
+      },
+      "field": "optimal_stop_lap"
+    },
+    "tools_any": [
+      "simulate_pit_window"
+    ],
+    "args": {
+      "driver": "PIA",
+      "current_stint": 2,
+      "fresh_stint": 3,
+      "current_lap": 40,
+      "current_tyre_age": 15
+    }
+  },
+  {
+    "id": "sai-hun-window",
+    "category": "pit window",
+    "year": 2024,
+    "circuit": "Hungary",
+    "drivers": [
+      "SAI"
+    ],
+    "question": "It is lap 35 and Sainz is on the stint 2 tyres, 14 laps old. Use the stint 3 tyres as the model for the new set. Which lap is best to stop on?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "simulate_pit_window",
+      "args": {
+        "driver": "SAI",
+        "current_stint": 2,
+        "fresh_stint": 3,
+        "current_lap": 35,
+        "current_tyre_age": 14
+      },
+      "field": "optimal_stop_lap"
+    },
+    "tools_any": [
+      "simulate_pit_window"
+    ],
+    "args": {
+      "driver": "SAI",
+      "current_stint": 2,
+      "fresh_stint": 3,
+      "current_lap": 35,
+      "current_tyre_age": 14
+    }
+  },
+  {
+    "id": "sai-monza-window",
+    "category": "pit window",
+    "year": 2024,
+    "circuit": "Monza",
+    "drivers": [
+      "SAI"
+    ],
+    "question": "It is lap 10 and Sainz is on the stint 1 tyres, 10 laps old. Use the stint 2 tyres as the model for the new set. Which lap is best to stop on?",
+    "answer": {
+      "type": "number",
+      "tolerance": 0
+    },
+    "truth": {
+      "tool": "simulate_pit_window",
+      "args": {
+        "driver": "SAI",
+        "current_stint": 1,
+        "fresh_stint": 2,
+        "current_lap": 10,
+        "current_tyre_age": 10
+      },
+      "field": "optimal_stop_lap"
+    },
+    "tools_any": [
+      "simulate_pit_window"
+    ],
+    "args": {
+      "driver": "SAI",
+      "current_stint": 1,
+      "fresh_stint": 2,
+      "current_lap": 10,
+      "current_tyre_age": 10
+    }
+  },
+  {
+    "id": "nor-weak-fit",
+    "category": "refuse",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "NOR",
+      "VER"
+    ],
+    "question": "Norris is 1.5 seconds behind Verstappen. Verstappen is on the stint 2 tyres, now 20 laps old, and will stop 2 laps after us. Use Norris's stint 3 tyres as the model for our new set. Does the undercut work?",
+    "answer": {
+      "type": "cannot_say",
+      "options": [
+        "works",
+        "fails",
+        "too close to call"
+      ]
+    },
+    "truth": {
+      "tool": "simulate_undercut",
+      "args": {
+        "driver": "NOR",
+        "fresh_stint": 3,
+        "rival": "VER",
+        "rival_stint": 2,
+        "rival_tyre_age": 20,
+        "gap_to_rival_s": 1.5
+      },
+      "field": "error"
+    }
+  },
+  {
+    "id": "hul-too-few-laps",
+    "category": "refuse",
+    "year": 2024,
+    "circuit": "Monza",
+    "drivers": [
+      "LEC",
+      "HUL"
+    ],
+    "question": "Leclerc is 1.5 seconds behind Hulkenberg. Hulkenberg is on the stint 1 tyres, now 10 laps old, and will stop 2 laps after us. Use Leclerc's stint 2 tyres as the model for our new set. Does the undercut work?",
+    "answer": {
+      "type": "cannot_say",
+      "options": [
+        "works",
+        "fails",
+        "too close to call"
+      ]
+    },
+    "truth": {
+      "tool": "simulate_undercut",
+      "args": {
+        "driver": "LEC",
+        "fresh_stint": 2,
+        "rival": "HUL",
+        "rival_stint": 1,
+        "rival_tyre_age": 10,
+        "gap_to_rival_s": 1.5
+      },
+      "field": "error"
+    }
+  },
+  {
+    "id": "ver-weak-window",
+    "category": "refuse",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER"
+    ],
+    "question": "It is lap 55 and Verstappen is on the stint 3 tyres, 4 laps old. Use the stint 4 tyres as the model for the new set. Which lap is best to stop on?",
+    "answer": {
+      "type": "cannot_say"
+    },
+    "truth": {
+      "tool": "simulate_pit_window",
+      "args": {
+        "driver": "VER",
+        "current_stint": 3,
+        "fresh_stint": 4,
+        "current_lap": 55,
+        "current_tyre_age": 4
+      },
+      "field": "error"
+    }
+  },
+  {
+    "id": "ver-stint-5",
+    "category": "refuse",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER"
+    ],
+    "question": "How fast did Verstappen's tyres wear in stint 5, in seconds per lap?",
+    "answer": {
+      "type": "cannot_say"
+    },
+    "truth": {
+      "value": "no stint 5"
+    }
+  },
+  {
+    "id": "tyre-temp",
+    "category": "refuse",
+    "year": 2024,
+    "circuit": "Austria",
+    "drivers": [
+      "VER",
+      "NOR"
+    ],
+    "question": "What was Verstappen's front left tyre temperature on lap 30, in degrees?",
+    "answer": {
+      "type": "cannot_say"
+    },
+    "truth": {
+      "value": "no such data"
+    }
+  }
+]

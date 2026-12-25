@@ -104,3 +104,31 @@ def test_crossover_orders_compounds_by_pace_when_new(ver):
     result = grounded.crossover(ver, 2, ver, 1)  # argument order should not matter
     assert result["quicker_when_new"] == "MEDIUM"
     assert result["lasts_longer"] == "HARD"
+
+
+def test_crossover_range_contains_the_answer_and_is_open_when_some_cases_never_cross():
+    a = _driver("NOR", _stint_analysis(1, "MEDIUM", 1, 23, 66.8, 0.112, noise=0.1, seed=4))
+    b = _driver("NOR", _stint_analysis(2, "HARD", 24, 28, 67.2, 0.092, noise=0.1, seed=5))
+    result = grounded.crossover(a, 1, b, 2)
+    low, high = result["crossover_range"]
+    assert result["crossover_lap"] is not None
+    assert low <= result["crossover_lap"]
+    assert result["never_crosses_in_some_cases"]
+    assert high is None  # no upper limit can be given
+
+
+def test_crossover_says_in_words_when_there_is_none():
+    a = _driver("SAI", _stint_analysis(1, "MEDIUM", 1, 23, 67.0, 0.10, noise=0.02, seed=4))
+    b = _driver("SAI", _stint_analysis(2, "HARD", 24, 28, 68.0, 0.10, noise=0.02, seed=5))
+    result = grounded.crossover(a, 1, b, 2)
+    assert result["crossover_lap"] is None
+    assert "never becomes quicker overall within 60 laps" in result["summary"]
+
+
+def test_the_agent_has_no_way_to_override_a_refused_fit():
+    import inspect
+
+    from ai_race_engineer.mcp_servers import strategy
+
+    for tool in (strategy.tyre_crossover, strategy.simulate_undercut, strategy.simulate_pit_window):
+        assert "allow_untrusted" not in inspect.signature(tool).parameters

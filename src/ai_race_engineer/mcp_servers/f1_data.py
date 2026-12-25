@@ -7,6 +7,8 @@ Run directly:
     uv run python -m ai_race_engineer.mcp_servers.f1_data
 """
 
+import logging
+
 from mcp.server.fastmcp import FastMCP
 
 from ai_race_engineer.analysis import analyse_driver, race_report
@@ -75,6 +77,7 @@ def compare_drivers(year: int, circuit: str, drivers: list[str], session_type: s
 
 
 def main() -> None:
+    logging.disable(logging.INFO)
     mcp.run(transport="stdio")
 
 

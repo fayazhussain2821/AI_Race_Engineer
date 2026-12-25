@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import sys
 from collections.abc import Sequence
+from functools import partial
 
 from ai_race_engineer import __version__
 
@@ -102,6 +103,30 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ev.add_argument("--out", default="results/stop_lap_eval.json", help="JSON report path")
 
+    ag = sub.add_parser(
+        "evaluate-agent", help="Score the LLM agent on a fixed question set (needs an API key)"
+    )
+    ag.add_argument("--questions", default="evals/agent_questions.json")
+    ag.add_argument("--ids", nargs="*", help="only these questions")
+    ag.add_argument("--limit", type=int, help="only the first N questions")
+    ag.add_argument(
+        "--check",
+        action="store_true",
+        help="print the questions and correct answers without calling the LLM (free)",
+    )
+    ag.add_argument(
+        "--max-cost", type=float, default=0.50, help="stop after spending this many USD"
+    )
+    ag.add_argument(
+        "--per-minute",
+        type=float,
+        help="average LLM calls per minute to stay under (default: 5 for Gemini's free tier)",
+    )
+    ag.add_argument(
+        "--resume", action="store_true", help="keep the answers in --out and ask only the rest"
+    )
+    ag.add_argument("--out", default="results/agent_eval.json", help="JSON report path")
+
     sub.add_parser("serve-strategy", help="Run the strategy MCP server over stdio")
     sub.add_parser("serve-data", help="Run the F1 data MCP server over stdio")
 
@@ -115,6 +140,15 @@ def _explain_api_error(exc: Exception) -> str:
     """
     text = str(exc)
 
+    if "RESOURCE_EXHAUSTED" in text:
+        return (
+            "error: Gemini's free limit is used up for now.\n\n"
+            "  Wait a minute and retry. If it still fails, the daily limit is reached; it resets "
+            "at midnight Pacific time.\n"
+            "  Your limits: https://aistudio.google.com/rate-limit"
+        )
+    if "API_KEY_INVALID" in text or "API key not valid" in text:
+        return "error: the Gemini key was rejected.\n\n  Check GOOGLE_API_KEY in .env."
     if "credit balance is too low" in text or "insufficient_quota" in text:
         return (
             "error: the API account has no credits.\n\n"
@@ -252,6 +286,78 @@ def _evaluate(args) -> int:
     return 0
 
 
+def _evaluate_agent(args) -> int:
+    import json
+    import logging
+    from pathlib import Path
+
+    from ai_race_engineer import agent_eval
+    from ai_race_engineer.config import is_gemini, settings
+
+    logging.disable(logging.WARNING)  # data loading and HTTP chatter would bury the results
+    questions = agent_eval.load_questions(args.questions)
+    if args.ids:
+        unknown = set(args.ids) - {q["id"] for q in questions}
+        if unknown:
+            print(f"error: no such question: {', '.join(sorted(unknown))}", file=sys.stderr)
+            return 1
+        questions = [q for q in questions if q["id"] in args.ids]
+    questions = questions[: args.limit]
+
+    if args.check:
+        for q in questions:
+            print(f"{q['id']} [{q['category']}, {q['circuit']}] {q['question']}")
+            print(f"  -> {agent_eval.expected_answer(q)}")
+        print(f"\n{len(questions)} questions, no LLM used")
+        return 0
+
+    try:
+        settings.require_key_for(settings.strategist_model)
+        settings.require_key_for(settings.radio_model)
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    models = {"strategist": settings.strategist_model, "radio": settings.radio_model}
+    out = Path(args.out)
+    done = []
+    if args.resume and out.exists():
+        earlier = json.loads(out.read_text())
+        if earlier["models"] != models:
+            print(f"error: {out} was made with {earlier['models']}", file=sys.stderr)
+            return 1
+        done = earlier["results"]
+
+    def save(report: dict) -> None:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"models": models, **report}, indent=2, ensure_ascii=False))
+
+    per_minute = args.per_minute or (5 if any(map(is_gemini, models.values())) else None)
+    print(f"strategist {models['strategist']}, radio {models['radio']}")
+    report = asyncio.run(
+        agent_eval.run(
+            questions,
+            args.max_cost,
+            on_result=partial(print, flush=True),
+            done=done,
+            calls_per_minute=per_minute,
+            save=save,
+        )
+    )
+    if report["results"]:
+        save(report)
+    print(agent_eval.markdown(report))
+    if report["stopped_early"]:
+        print(
+            f"\nstopped early after {report['asked']} of {report['planned']}: "
+            f"{report['stopped_early']}"
+        )
+    for error in report["errors"]:
+        print(f"{error['id']}: {error['error']}", file=sys.stderr)
+    if report["results"]:
+        print(f"full report: {out}")
+    return 1 if report["errors"] else 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
@@ -329,6 +435,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "evaluate":
         return _evaluate(args)
 
+    if args.command == "evaluate-agent":
+        return _evaluate_agent(args)
+
     if args.command == "ask":
         from ai_race_engineer.agent import ask
 
@@ -346,6 +455,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"[tools used: {', '.join(result['tool_calls'])}]\n")
         print(result["analysis"])
         print(f"\n📻 RADIO: {result['radio_call']}")
+        cost = result["cost_usd"]
+        print(
+            f"\n[{result['seconds']:.1f} s, {len(result['llm_calls'])} LLM calls, "
+            f"{'cost unknown' if cost is None else f'${cost:.4f}'}]"
+        )
         return 0
 
     print("AI Race Engineer is on the pit wall. Try: race-engineer analyse --help")

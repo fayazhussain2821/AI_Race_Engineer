@@ -56,13 +56,12 @@ gives replay and time-travel debugging for free.
 
 ### Nodes
 
-| Node | Model | Responsibility |
+| Node | LLM? | Responsibility |
 |---|---|---|
-| `router` | haiku | Classify the incoming situation, dispatch to specialists |
-| `strategist` | opus | Pit windows, undercut/overcut, rival response modelling |
-| `tyre_model` | - | Calls the strategy MCP server; no LLM, wrapped as a node for graph uniformity |
-| `rival_watch` | haiku | Gap deltas, threat and opportunity detection |
-| `radio` | haiku | Compress everything into **one** terse call |
+| `strategist` | Yes | Calls the MCP tools in a loop, then explains the answer |
+| `tools` | No | Runs the tool calls |
+| `check` | No | Sends back an answer calculated on other stints than the ones asked about |
+| `radio` | Yes | Compresses everything into **one** terse call |
 
 `radio` deserves emphasis. Every other node produces analysis; `radio` is the only one the
 driver hears, and its constraint is severe: one sentence, no hedging, no preamble. It gets its
@@ -77,9 +76,8 @@ a latency disaster. The fast loop reads telemetry directly.
 
 | Server | Tools | LLM involved? |
 |---|---|---|
-| `f1-data` | `get_session`, `get_laps`, `get_telemetry`, `get_stints`, `compare_drivers` | No |
+| `f1-data` | `get_session_info`, `get_driver_stints`, `get_degradation`, `compare_drivers` | No |
 | `strategy` | `simulate_pit_window`, `simulate_undercut`, `tyre_crossover` - all take drivers and stint numbers and look the fits up themselves; the LLM never types a lap time in | No |
-| `regs` | `check_penalty`, `pit_rules`, `tyre_allocation` | No |
 
 Why MCP rather than plain LangChain tools? Three concrete payoffs:
 

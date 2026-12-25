@@ -76,8 +76,8 @@ trip, one fewer thing to go wrong. Specialists collapsed into one tool-looping s
 - [x] Upper-bound mode (`--fresh-model next-stint`) to measure what a perfect fresh-tyre model
       would be worth
 - [ ] Counterfactual outcome: positions gained or lost had the team followed the call
-- [ ] Score the LLM agent itself (decision latency, hallucinated-fact rate), not only the
-      deterministic engine underneath it
+- [x] Score the LLM agent itself, not only the deterministic engine underneath it: 49 of 50
+      questions correct (see [docs/evaluation.md](docs/evaluation.md))
 - [ ] 10+ races spanning wet, SC-heavy, one-stop and two-stop: blocked on data access, see below
 
 **Result** (2024 Austria, Hungary, Monza; 115 stops; decision 15 laps into each stint):

@@ -1,0 +1,1946 @@
+{
+  "models": {
+    "strategist": "gemini-3.5-flash-lite",
+    "radio": "gemini-3.5-flash-lite"
+  },
+  "summary": {
+    "correct": {
+      "passed": 29,
+      "of": 30
+    },
+    "correct_by_category": {
+      "read": {
+        "passed": 6,
+        "of": 6
+      },
+      "look up": {
+        "passed": 5,
+        "of": 5
+      },
+      "crossover": {
+        "passed": 3,
+        "of": 4
+      },
+      "undercut": {
+        "passed": 6,
+        "of": 6
+      },
+      "pit window": {
+        "passed": 4,
+        "of": 4
+      },
+      "refuse": {
+        "passed": 5,
+        "of": 5
+      }
+    },
+    "right_tool": {
+      "passed": 19,
+      "of": 19
+    },
+    "every_number_traced": {
+      "passed": 23,
+      "of": 30
+    },
+    "radio_short": {
+      "passed": 30,
+      "of": 30
+    },
+    "radio_faithful": {
+      "passed": 28,
+      "of": 30
+    },
+    "cut_off": 0,
+    "median_seconds": 4.34,
+    "slowest_seconds": 21.69,
+    "total_cost_usd": 0.0683,
+    "mean_cost_usd": 0.0023
+  },
+  "asked": 30,
+  "planned": 30,
+  "stopped_early": null,
+  "errors": [],
+  "results": [
+    {
+      "id": "ver-hard-wear",
+      "category": "read",
+      "expected": 0.1002,
+      "given": "+0.100 s/lap",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 6.01,
+      "cost_usd": 0.0021505,
+      "analysis": "Verstappen's hard tyres in stint 2 (laps 24–51) wore at a rate of +0.100 s/lap (with a 95% confidence interval of ±0.015 s/lap, trusted fit).\n\nANSWER: +0.100 s/lap",
+      "radio_call": "Verstappen's hard tyres in stint 2 wore at a rate of +0.100 s/lap.",
+      "tool_trace": [
+        {
+          "name": "get_degradation",
+          "args": {
+            "driver": "VER",
+            "year": "2024",
+            "session_type": "R",
+            "circuit": "Austria"
+          },
+          "result": "{\n  \"driver\": \"VER\",\n  \"total_clean_laps\": 63,\n  \"laps_dropped\": 8,\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 23,\n      \"n_laps\": 23,\n      \"n_clean_laps\": 21,\n      \"base_pace_s\": 66.342,\n      \"deg_rate_s_per_lap\": 0.1345,\n      \"r_squared\": 0.978,\n      \"deg_ci95_s_per_lap\": 0.0098,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 24,\n      \"end_lap\": 51,\n      \"n_laps\": 28,\n      \"n_clean_laps\": 26,\n      \"base_pace_s\": 67.087,\n      \"deg_rate_s_per_lap\": 0.1002,\n      \"r_squared\": 0.891,\n      \"deg_ci95_s_per_lap\": 0.0148,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 52,\n      \"end_lap\": 64,\n      \"n_laps\": 13,\n      \"n_clean_laps\": 11,\n      \"base_pace_s\": 66.821,\n      \"deg_rate_s_per_lap\": 0.1987,\n      \"r_squared\": 0.681,\n      \"deg_ci95_s_per_lap\": 0.1027,\n      \"trusted\": false,\n      \"note\": \"weak fit (±0.103 s/lap at 95%) — treat as indicative only\"\n    },\n    {\n      \"stint_number\": 4,\n      \"compound\": \"SOFT\",\n      \"start_lap\": 65,\n      \"end_lap\": 71,\n      \"n_laps\": 7,\n      \"n_clean_laps\": 5,\n      \"base_pace_s\": 73.194,\n      \"deg_rate_s_per_lap\": -0.5528,\n      \"r_squared\": 0.312,\n      \"deg_ci95_s_per_lap\": 1.5099,\n      \"trusted\": false,\n      \"note\": \"weak fit (±1.510 s/lap at 95%) — treat as indicative only\"\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.337,
+          "input_tokens": 2346,
+          "output_tokens": 40,
+          "cost_usd": 0.0008037999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.698,
+          "input_tokens": 3181,
+          "output_tokens": 70,
+          "cost_usd": 0.0011293,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.74,
+          "input_tokens": 508,
+          "output_tokens": 26,
+          "cost_usd": 0.0002174,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "nor-worse-tyre",
+      "category": "read",
+      "expected": "medium",
+      "given": "medium",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [
+        "0.020"
+      ],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.98,
+      "cost_usd": 0.0016347999999999998,
+      "analysis": "To determine whether Lando Norris's tyres wore faster in stint 1 (Medium) or stint 2 (Hard), we examine the fitted degradation rates from the race data:\n\n- **NOR Stint 1 (Medium, laps 1–23):** Degradation is **+0.112 ±0.022 s/lap** (trusted fit)\n- **NOR Stint 2 (Hard, laps 24–51):** Degradation is **+0.092 ±0.011 s/lap** (trusted fit)\n\nComparing the degradation rates, Stint 1 on the Medium compound degraded faster (+0.112 s/lap) than Stint 2 on the Hard compound (+0.092 s/lap).\n\n- **Decision & Margin:** Norris's tyres wore faster in stint 1 by **0.020 s/lap** (with confidence intervals overlapping safely within trusted limits).\n- **Main Risk:** Fuel load differences between the earlier stint (higher fuel weight) and the later stint (lower fuel weight) naturally increase tyre stress, which can make early-race stints appear slightly worse on degradation than direct compound comparison alone suggests.\n\nANSWER: medium",
+      "radio_call": "Norris's tyres wore faster in stint 1 on the medium by 0.020 s/lap.",
+      "tool_trace": [],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.367,
+          "input_tokens": 2357,
+          "output_tokens": 261,
+          "cost_usd": 0.0013595999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.611,
+          "input_tokens": 709,
+          "output_tokens": 25,
+          "cost_usd": 0.00027519999999999997,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "nor-clean-laps",
+      "category": "read",
+      "expected": 58,
+      "given": "58",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.87,
+      "cost_usd": 0.0009528000000000001,
+      "analysis": "Based on the race picture data provided, Norris has 58 clean laps in this race (with 6 dropped as unrepresentative).\n\nANSWER: 58",
+      "radio_call": "Norris has 58 clean laps in this race.",
+      "tool_trace": [],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.152,
+          "input_tokens": 2338,
+          "output_tokens": 33,
+          "cost_usd": 0.0007839,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.718,
+          "input_tokens": 463,
+          "output_tokens": 12,
+          "cost_usd": 0.0001689,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "lec-hard-wear",
+      "category": "read",
+      "expected": 0.0539,
+      "given": "+0.054 s/lap",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 5.69,
+      "cost_usd": 0.0019314999999999998,
+      "analysis": "Leclerc's hard tyres in Stint 2 (laps 16-53) degraded at a rate of 0.054 seconds per lap (specifically 0.0539 ± 0.0074 s/lap), with a trusted fit.\n\nANSWER: +0.054 s/lap",
+      "radio_call": "Leclerc's hard tyres in stint 2 degraded at 0.054 seconds per lap.",
+      "tool_trace": [
+        {
+          "name": "get_degradation",
+          "args": {
+            "driver": "LEC",
+            "year": "2024",
+            "circuit": "Monza",
+            "session_type": "R"
+          },
+          "result": "{\n  \"driver\": \"LEC\",\n  \"total_clean_laps\": 50,\n  \"laps_dropped\": 3,\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 15,\n      \"n_laps\": 15,\n      \"n_clean_laps\": 13,\n      \"base_pace_s\": 81.413,\n      \"deg_rate_s_per_lap\": 0.0822,\n      \"r_squared\": 0.366,\n      \"deg_ci95_s_per_lap\": 0.0717,\n      \"trusted\": false,\n      \"note\": \"weak fit (±0.072 s/lap at 95%) — treat as indicative only\"\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 16,\n      \"end_lap\": 53,\n      \"n_laps\": 38,\n      \"n_clean_laps\": 37,\n      \"base_pace_s\": 81.425,\n      \"deg_rate_s_per_lap\": 0.0539,\n      \"r_squared\": 0.863,\n      \"deg_ci95_s_per_lap\": 0.0074,\n      \"trusted\": true,\n      \"note\": \"\"\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.108,
+          "input_tokens": 2149,
+          "output_tokens": 41,
+          "cost_usd": 0.0007472,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.885,
+          "input_tokens": 2645,
+          "output_tokens": 73,
+          "cost_usd": 0.000976,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.432,
+          "input_tokens": 511,
+          "output_tokens": 22,
+          "cost_usd": 0.0002083,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "ver-monza-start",
+      "category": "read",
+      "expected": "HARD",
+      "given": "hard",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 2.95,
+      "cost_usd": 0.0016959999999999998,
+      "analysis": "Verstappen started the 2024 Italian Grand Prix on the Hard tyre (Stint 1, laps 1–22).\n\nANSWER: hard",
+      "radio_call": "Verstappen started the race on the Hard tyre.",
+      "tool_trace": [
+        {
+          "name": "get_driver_stints",
+          "args": {
+            "circuit": "Monza",
+            "driver": "VER",
+            "session_type": "R",
+            "year": "2024"
+          },
+          "result": "{\n  \"driver\": \"VER\",\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"HARD\",\n      \"start_lap\": 1,\n      \"end_lap\": 22,\n      \"n_laps\": 22\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 23,\n      \"end_lap\": 41,\n      \"n_laps\": 19\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 42,\n      \"end_lap\": 53,\n      \"n_laps\": 12\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.7,
+          "input_tokens": 2077,
+          "output_tokens": 43,
+          "cost_usd": 0.0007306,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.757,
+          "input_tokens": 2381,
+          "output_tokens": 34,
+          "cost_usd": 0.0007993,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.413,
+          "input_tokens": 462,
+          "output_tokens": 11,
+          "cost_usd": 0.0001661,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "ham-monza-stops",
+      "category": "read",
+      "expected": 2,
+      "given": "2",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.8,
+      "cost_usd": 0.0020131,
+      "analysis": "Hamilton had 3 stints during the 2024 Italian Grand Prix:\n- Stint 1: Medium tyres (laps 1–15)\n- Stint 2: Hard tyres (laps 16–37) after his first pit stop\n- Stint 3: Hard tyres (laps 38–53) after his second pit stop\n\nHe changed tyres 2 times during the race.\n\nANSWER: 2",
+      "radio_call": "Hamilton changed tyres 2 times.",
+      "tool_trace": [
+        {
+          "name": "get_driver_stints",
+          "args": {
+            "driver": "HAM",
+            "circuit": "Monza",
+            "session_type": "R",
+            "year": "2024"
+          },
+          "result": "{\n  \"driver\": \"HAM\",\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 15,\n      \"n_laps\": 15\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 16,\n      \"end_lap\": 37,\n      \"n_laps\": 22\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"HARD\",\n      \"start_lap\": 38,\n      \"end_lap\": 53,\n      \"n_laps\": 16\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.915,
+          "input_tokens": 2324,
+          "output_tokens": 43,
+          "cost_usd": 0.0008046999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.203,
+          "input_tokens": 2625,
+          "output_tokens": 98,
+          "cost_usd": 0.0010325,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.621,
+          "input_tokens": 528,
+          "output_tokens": 7,
+          "cost_usd": 0.0001759,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "rus-wear",
+      "category": "look up",
+      "expected": 0.1195,
+      "given": "+0.120 s/lap",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 21.69,
+      "cost_usd": 0.0040904,
+      "analysis": "In Russell's stint 2 (Medium tyres, laps 23–46), his tyre wear rate was +0.120 ±0.012 s/lap (specifically +0.1195 seconds per lap, with an R² of 0.96).\n\nANSWER: +0.120 s/lap",
+      "radio_call": "Russell's tyre wear in stint 2 was 0.120 seconds per lap.",
+      "tool_trace": [
+        {
+          "name": "get_session_info",
+          "args": {
+            "session_type": "R",
+            "circuit": "Austria",
+            "year": 2024
+          },
+          "result": "{\n  \"year\": 2024,\n  \"event_name\": \"Austrian Grand Prix\",\n  \"circuit\": \"Spielberg\",\n  \"session_type\": \"Race\",\n  \"total_laps\": 71,\n  \"drivers\": [\n    \"ALB\",\n    \"ALO\",\n    \"BOT\",\n    \"GAS\",\n    \"HAM\",\n    \"HUL\",\n    \"LEC\",\n    \"MAG\",\n    \"NOR\",\n    \"OCO\",\n    \"PER\",\n    \"PIA\",\n    \"RIC\",\n    \"RUS\",\n    \"SAI\",\n    \"SAR\",\n    \"STR\",\n    \"TSU\",\n    \"VER\",\n    \"ZHO\"\n  ]\n}"
+        },
+        {
+          "name": "get_driver_stints",
+          "args": {
+            "circuit": "Austria",
+            "session_type": "R",
+            "year": 2024,
+            "driver": "RUS"
+          },
+          "result": "{\n  \"driver\": \"RUS\",\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 22,\n      \"n_laps\": 22\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 23,\n      \"end_lap\": 46,\n      \"n_laps\": 24\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"HARD\",\n      \"start_lap\": 47,\n      \"end_lap\": 71,\n      \"n_laps\": 25\n    }\n  ]\n}"
+        },
+        {
+          "name": "get_degradation",
+          "args": {
+            "year": 2024,
+            "session_type": "R",
+            "driver": "RUS",
+            "circuit": "Austria"
+          },
+          "result": "{\n  \"driver\": \"RUS\",\n  \"total_clean_laps\": 64,\n  \"laps_dropped\": 7,\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 22,\n      \"n_laps\": 22,\n      \"n_clean_laps\": 20,\n      \"base_pace_s\": 66.992,\n      \"deg_rate_s_per_lap\": 0.1144,\n      \"r_squared\": 0.92,\n      \"deg_ci95_s_per_lap\": 0.0167,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 23,\n      \"end_lap\": 46,\n      \"n_laps\": 24,\n      \"n_clean_laps\": 22,\n      \"base_pace_s\": 67.24,\n      \"deg_rate_s_per_lap\": 0.1195,\n      \"r_squared\": 0.959,\n      \"deg_ci95_s_per_lap\": 0.0115,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"HARD\",\n      \"start_lap\": 47,\n      \"end_lap\": 71,\n      \"n_laps\": 25,\n      \"n_clean_laps\": 22,\n      \"base_pace_s\": 68.489,\n      \"deg_rate_s_per_lap\": 0.0591,\n      \"r_squared\": 0.647,\n      \"deg_ci95_s_per_lap\": 0.0204,\n      \"trusted\": true,\n      \"note\": \"\"\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.703,
+          "input_tokens": 2345,
+          "output_tokens": 33,
+          "cost_usd": 0.000786,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.326,
+          "input_tokens": 2612,
+          "output_tokens": 40,
+          "cost_usd": 0.0008836,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.322,
+          "input_tokens": 2911,
+          "output_tokens": 38,
+          "cost_usd": 0.0009683,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.504,
+          "input_tokens": 3538,
+          "output_tokens": 75,
+          "cost_usd": 0.0012488999999999998,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 5.486,
+          "input_tokens": 512,
+          "output_tokens": 20,
+          "cost_usd": 0.0002036,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "pia-stint-end",
+      "category": "look up",
+      "expected": 25,
+      "given": "25",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.28,
+      "cost_usd": 0.0017375999999999997,
+      "analysis": "Piastri's first stint ran from lap 1 to lap 25, meaning it ended on lap 25.\n\nANSWER: 25",
+      "radio_call": "Piastri's first stint ended on lap 25.",
+      "tool_trace": [
+        {
+          "name": "get_driver_stints",
+          "args": {
+            "session_type": "R",
+            "driver": "PIA",
+            "circuit": "Austria",
+            "year": "2024"
+          },
+          "result": "{\n  \"driver\": \"PIA\",\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 25,\n      \"n_laps\": 25\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 26,\n      \"end_lap\": 51,\n      \"n_laps\": 26\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 52,\n      \"end_lap\": 71,\n      \"n_laps\": 20\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.724,
+          "input_tokens": 2151,
+          "output_tokens": 42,
+          "cost_usd": 0.0007503,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.724,
+          "input_tokens": 2453,
+          "output_tokens": 32,
+          "cost_usd": 0.0008158999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.721,
+          "input_tokens": 463,
+          "output_tokens": 13,
+          "cost_usd": 0.00017140000000000002,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "pia-ham-final",
+      "category": "look up",
+      "expected": "piastri",
+      "given": "piastri",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [
+        "0.0426"
+      ],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.91,
+      "cost_usd": 0.0024845,
+      "analysis": "To answer whose tyres wore faster in their third stints:\n\n1. **Piastri (Stint 3, Medium tyres, laps 48–70):** Fitted degradation rate of **+0.0921 s/lap** ($\\pm 0.0191$), which is trusted.\n2. **Hamilton (Stint 3, Hard tyres, laps 41–70):** Fitted degradation rate of **+0.0495 s/lap** ($\\pm 0.0148$), which is trusted.\n\nPiastri's degradation rate was higher by 0.0426 s/lap (with non-overlapping 95% confidence intervals).\n\nANSWER: piastri",
+      "radio_call": "Piastri's tyres wore faster by 0.0921 s/lap compared to Hamilton's 0.0495 s/lap.",
+      "tool_trace": [
+        {
+          "name": "get_degradation",
+          "args": {
+            "year": "2024",
+            "driver": "PIA",
+            "session_type": "R",
+            "circuit": "Hungary"
+          },
+          "result": "{\n  \"driver\": \"PIA\",\n  \"total_clean_laps\": 64,\n  \"laps_dropped\": 6,\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 18,\n      \"n_laps\": 18,\n      \"n_clean_laps\": 16,\n      \"base_pace_s\": 80.672,\n      \"deg_rate_s_per_lap\": 0.063,\n      \"r_squared\": 0.644,\n      \"deg_ci95_s_per_lap\": 0.0269,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 19,\n      \"end_lap\": 47,\n      \"n_laps\": 29,\n      \"n_clean_laps\": 27,\n      \"base_pace_s\": 80.349,\n      \"deg_rate_s_per_lap\": 0.1017,\n      \"r_squared\": 0.631,\n      \"deg_ci95_s_per_lap\": 0.0321,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 48,\n      \"end_lap\": 70,\n      \"n_laps\": 23,\n      \"n_clean_laps\": 21,\n      \"base_pace_s\": 80.637,\n      \"deg_rate_s_per_lap\": 0.0921,\n      \"r_squared\": 0.843,\n      \"deg_ci95_s_per_lap\": 0.0191,\n      \"trusted\": true,\n      \"note\": \"\"\n    }\n  ]\n}"
+        },
+        {
+          "name": "get_degradation",
+          "args": {
+            "driver": "HAM",
+            "session_type": "R",
+            "circuit": "Hungary",
+            "year": "2024"
+          },
+          "result": "{\n  \"driver\": \"HAM\",\n  \"total_clean_laps\": 64,\n  \"laps_dropped\": 6,\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 16,\n      \"n_laps\": 16,\n      \"n_clean_laps\": 14,\n      \"base_pace_s\": 81.022,\n      \"deg_rate_s_per_lap\": 0.0609,\n      \"r_squared\": 0.515,\n      \"deg_ci95_s_per_lap\": 0.0372,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 17,\n      \"end_lap\": 40,\n      \"n_laps\": 24,\n      \"n_clean_laps\": 22,\n      \"base_pace_s\": 80.206,\n      \"deg_rate_s_per_lap\": 0.1325,\n      \"r_squared\": 0.831,\n      \"deg_ci95_s_per_lap\": 0.0279,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"HARD\",\n      \"start_lap\": 41,\n      \"end_lap\": 70,\n      \"n_laps\": 30,\n      \"n_clean_laps\": 28,\n      \"base_pace_s\": 81.419,\n      \"deg_rate_s_per_lap\": 0.0495,\n      \"r_squared\": 0.645,\n      \"deg_ci95_s_per_lap\": 0.0148,\n      \"trusted\": true,\n      \"note\": \"\"\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.733,
+          "input_tokens": 2090,
+          "output_tokens": 80,
+          "cost_usd": 0.000827,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.176,
+          "input_tokens": 3353,
+          "output_tokens": 155,
+          "cost_usd": 0.0013934000000000002,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.819,
+          "input_tokens": 597,
+          "output_tokens": 34,
+          "cost_usd": 0.0002641,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "tsu-stints",
+      "category": "look up",
+      "expected": 2,
+      "given": "2",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.62,
+      "cost_usd": 0.0018231,
+      "analysis": "Tsunoda ran 2 stints during the 2024 Hungarian Grand Prix (Stint 1 on Mediums, laps 1–29; Stint 2 on Hards, laps 30–70).\n\nANSWER: 2",
+      "radio_call": "Tsunoda ran 2 stints.",
+      "tool_trace": [
+        {
+          "name": "get_driver_stints",
+          "args": {
+            "session_type": "R",
+            "driver": "TSU",
+            "year": "2024",
+            "circuit": "Hungary"
+          },
+          "result": "{\n  \"driver\": \"TSU\",\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 29,\n      \"n_laps\": 29\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 30,\n      \"end_lap\": 70,\n      \"n_laps\": 41\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.853,
+          "input_tokens": 2237,
+          "output_tokens": 43,
+          "cost_usd": 0.0007786000000000001,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.942,
+          "input_tokens": 2484,
+          "output_tokens": 54,
+          "cost_usd": 0.0008801999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.727,
+          "input_tokens": 481,
+          "output_tokens": 8,
+          "cost_usd": 0.00016429999999999998,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "sai-monza-wear",
+      "category": "look up",
+      "expected": 0.0662,
+      "given": "0.0662 s/lap",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.49,
+      "cost_usd": 0.0018793999999999998,
+      "analysis": "Sainz's hard tyres in stint 2 (laps 20–53) degraded at a rate of 0.0662 seconds per lap (with a 95% confidence interval of ±0.0176 s/lap).\n\nANSWER: 0.0662 s/lap",
+      "radio_call": "Sainz's hard tyres in stint 2 degraded at 0.0662 seconds per lap.",
+      "tool_trace": [
+        {
+          "name": "get_degradation",
+          "args": {
+            "driver": "SAI",
+            "circuit": "Monza",
+            "session_type": "R",
+            "year": 2024
+          },
+          "result": "{\n  \"driver\": \"SAI\",\n  \"total_clean_laps\": 50,\n  \"laps_dropped\": 3,\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 19,\n      \"n_laps\": 19,\n      \"n_clean_laps\": 17,\n      \"base_pace_s\": 81.651,\n      \"deg_rate_s_per_lap\": 0.0817,\n      \"r_squared\": 0.627,\n      \"deg_ci95_s_per_lap\": 0.0347,\n      \"trusted\": true,\n      \"note\": \"\"\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 20,\n      \"end_lap\": 53,\n      \"n_laps\": 34,\n      \"n_clean_laps\": 33,\n      \"base_pace_s\": 81.58,\n      \"deg_rate_s_per_lap\": 0.0662,\n      \"r_squared\": 0.655,\n      \"deg_ci95_s_per_lap\": 0.0176,\n      \"trusted\": true,\n      \"note\": \"\"\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.52,
+          "input_tokens": 2085,
+          "output_tokens": 40,
+          "cost_usd": 0.0007255,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.648,
+          "input_tokens": 2554,
+          "output_tokens": 70,
+          "cost_usd": 0.0009411999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.573,
+          "input_tokens": 509,
+          "output_tokens": 24,
+          "cost_usd": 0.0002127,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "ver-cross",
+      "category": "crossover",
+      "expected": 45,
+      "given": "45",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [
+        "0.745"
+      ],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 7.96,
+      "cost_usd": 0.0025994,
+      "analysis": "To find when the tyre that is slower when new (VER Stint 2, HARD) becomes quicker overall than the tyre that is faster when new (VER Stint 1, MEDIUM):\n\n1. **Establish the data**:\n   - **Stint 1 (MEDIUM)**: Base pace 66.34s, degradation +0.135 ±0.010 s/lap (trusted).\n   - **Stint 2 (HARD)**: Base pace 67.09s, degradation +0.100 ±0.015 s/lap (trusted).\n   - The Medium is initially faster by 0.745 seconds, but degrades faster than the Hard (+0.135 vs +0.100 s/lap).\n\n2. **Crossover estimation**:\n   - The best estimate crossover lap where the Hard compound overcomes the initial pace deficit and becomes quicker overall is **Lap 45**. \n   - Note that due to the uncertainty in degradation fits, the crossover range starts at lap 27 and extends outward depending on fit variations, with some cases showing it may not cross within typical stint limits.\n\n3. **Main risk**:\n   - Degradation variations on the Hard tyre (±0.015 s/lap) shift the exact crossover point significantly, meaning traffic or track evolution could alter the crossover timing.\n\nANSWER: 45",
+      "radio_call": "Stint 2 becomes quicker overall after 45 laps.",
+      "tool_trace": [
+        {
+          "name": "tyre_crossover",
+          "args": {
+            "year": 2024,
+            "driver_a": "VER",
+            "stint_b": 2,
+            "driver_b": "VER",
+            "session_type": "R",
+            "circuit": "Austria",
+            "stint_a": 1
+          },
+          "result": "{\n  \"crossover_lap\": 45,\n  \"crossover_range\": [\n    27,\n    null\n  ],\n  \"never_crosses_in_some_cases\": true,\n  \"quicker_when_new\": \"MEDIUM\",\n  \"lasts_longer\": \"HARD\",\n  \"max_laps\": 60,\n  \"fits_used\": {\n    \"quicker_when_new\": {\n      \"driver\": \"VER\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-23\",\n      \"base_pace_s\": 66.342,\n      \"deg_s_per_lap\": \"+0.135 ±0.010\",\n      \"trusted\": true\n    },\n    \"slower_when_new\": {\n      \"driver\": \"VER\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"24-51\",\n      \"base_pace_s\": 67.087,\n      \"deg_s_per_lap\": \"+0.100 ±0.015\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.809,
+          "input_tokens": 2175,
+          "output_tokens": 63,
+          "cost_usd": 0.00081,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 4.602,
+          "input_tokens": 2592,
+          "output_tokens": 301,
+          "cost_usd": 0.0015301,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.412,
+          "input_tokens": 756,
+          "output_tokens": 13,
+          "cost_usd": 0.00025929999999999996,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "ham-cross",
+      "category": "crossover",
+      "expected": 35,
+      "given": "35",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [
+        "0.38"
+      ],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 4.61,
+      "cost_usd": 0.0024275999999999994,
+      "analysis": "1. **Data Assessment**: \n   - Hamilton's Stint 1 (MEDIUM, laps 1–21) has a base pace of 67.26s and degradation of +0.113 ±0.028 s/lap (trusted).\n   - Hamilton's Stint 2 (HARD, laps 22–53) has a base pace of 67.64s and degradation of +0.090 ±0.010 s/lap (trusted).\n   - The MEDIUM tyre is quicker when new (base pace difference is 0.38s), but degrades faster than the HARD tyre.\n\n2. **Crossover Analysis**:\n   - The slower compound when new (HARD, Stint 2) becomes quicker overall after **35 laps** (with a range starting at lap 14 up to infinity depending on the fit's uncertainty band).\n\n3. **Main Risk**: \n   - The upper bound of the crossover range is open-ended (`null`) due to the uncertainty in the degradation rates, meaning in some plausible fit scenarios the MEDIUM tyre degradation might not overtake the HARD compound within a standard stint length.\n\nANSWER: 35",
+      "radio_call": "The hard tyres become quicker overall after 35 laps.",
+      "tool_trace": [
+        {
+          "name": "tyre_crossover",
+          "args": {
+            "circuit": "Austria",
+            "stint_a": 1,
+            "session_type": "R",
+            "stint_b": 2,
+            "year": 2024,
+            "driver_b": "HAM",
+            "driver_a": "HAM"
+          },
+          "result": "{\n  \"crossover_lap\": 35,\n  \"crossover_range\": [\n    14,\n    null\n  ],\n  \"never_crosses_in_some_cases\": true,\n  \"quicker_when_new\": \"MEDIUM\",\n  \"lasts_longer\": \"HARD\",\n  \"max_laps\": 60,\n  \"fits_used\": {\n    \"quicker_when_new\": {\n      \"driver\": \"HAM\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-21\",\n      \"base_pace_s\": 67.258,\n      \"deg_s_per_lap\": \"+0.113 ±0.028\",\n      \"trusted\": true\n    },\n    \"slower_when_new\": {\n      \"driver\": \"HAM\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"22-53\",\n      \"base_pace_s\": 67.644,\n      \"deg_s_per_lap\": \"+0.090 ±0.010\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.542,
+          "input_tokens": 2077,
+          "output_tokens": 63,
+          "cost_usd": 0.0007806,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.207,
+          "input_tokens": 2499,
+          "output_tokens": 261,
+          "cost_usd": 0.0014021999999999997,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.726,
+          "input_tokens": 716,
+          "output_tokens": 12,
+          "cost_usd": 0.0002448,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "sai-hun-cross",
+      "category": "crossover",
+      "expected": 21,
+      "given": "21",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [
+        "0.66"
+      ],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 4.41,
+      "cost_usd": 0.0021051999999999998,
+      "analysis": "Comparing Sainz's Stint 3 (Medium, base pace 80.40s, degradation +0.135 s/lap) with Stint 2 (Hard, base pace 81.06s, degradation +0.068 s/lap): the Hard tyre is slower when new (by 0.66s), but degrades more slowly. \n\nAs a best estimate, the Hard tyre becomes quicker overall after **21** laps, with a range spanning from lap 12 upwards (though depending on the degradation uncertainty range, it may not cross within typical stint limits in some cases).\n\nANSWER: 21",
+      "radio_call": "Hard tyre becomes quicker overall after 21 laps.",
+      "tool_trace": [
+        {
+          "name": "tyre_crossover",
+          "args": {
+            "driver_b": "SAI",
+            "year": 2024,
+            "stint_a": "3",
+            "circuit": "Hungary",
+            "stint_b": "2",
+            "driver_a": "SAI",
+            "session_type": "R"
+          },
+          "result": "{\n  \"crossover_lap\": 21,\n  \"crossover_range\": [\n    12,\n    null\n  ],\n  \"never_crosses_in_some_cases\": true,\n  \"quicker_when_new\": \"MEDIUM\",\n  \"lasts_longer\": \"HARD\",\n  \"max_laps\": 60,\n  \"fits_used\": {\n    \"quicker_when_new\": {\n      \"driver\": \"SAI\",\n      \"stint\": 3,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"48-70\",\n      \"base_pace_s\": 80.403,\n      \"deg_s_per_lap\": \"+0.135 ±0.030\",\n      \"trusted\": true\n    },\n    \"slower_when_new\": {\n      \"driver\": \"SAI\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"22-47\",\n      \"base_pace_s\": 81.059,\n      \"deg_s_per_lap\": \"+0.068 ±0.027\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.828,
+          "input_tokens": 2079,
+          "output_tokens": 69,
+          "cost_usd": 0.0007962,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.789,
+          "input_tokens": 2509,
+          "output_tokens": 140,
+          "cost_usd": 0.0011026999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.67,
+          "input_tokens": 596,
+          "output_tokens": 11,
+          "cost_usd": 0.00020629999999999997,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "sai-no-cross",
+      "category": "crossover",
+      "expected": "no",
+      "given": "yes",
+      "correct": false,
+      "right_tool": true,
+      "untraced_numbers": [
+        "0.423",
+        "0.013",
+        "33"
+      ],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 5.86,
+      "cost_usd": 0.0034569,
+      "analysis": "Comparing Sainz's Stint 1 (Medium, base pace 67.09s, deg +0.114 s/lap) with Stint 2 (Hard, base pace 67.51s, deg +0.101 s/lap), the Medium is quicker when new (by 0.423s). \n\nBecause the Medium degrades at +0.114 s/lap and the Hard at +0.101 s/lap, the Hard closes the initial gap at a rate of 0.013 s/lap. On the best estimate fits, they cross over at lap 33, meaning the tyre that is slower when new (the Hard) does become quicker overall within 60 laps.\n\nMain risk to the call: The uncertainty in the degradation rates means the crossover lap varies, and in some fitted cases within the 95% confidence interval, they may not cross within the 60-lap window.\n\nANSWER: yes",
+      "radio_call": "Yes, the Hard becomes quicker overall within 60 laps, crossing over at lap 33.",
+      "tool_trace": [
+        {
+          "name": "tyre_crossover",
+          "args": {
+            "year": 2024,
+            "driver_b": "SAI",
+            "stint_a": 1,
+            "max_laps": 60,
+            "session_type": "R",
+            "stint_b": 2,
+            "circuit": "Austria",
+            "allow_untrusted": true,
+            "driver_a": "SAI"
+          },
+          "result": "{\n  \"crossover_lap\": null,\n  \"crossover_range\": [\n    23,\n    null\n  ],\n  \"never_crosses_in_some_cases\": true,\n  \"quicker_when_new\": \"MEDIUM\",\n  \"lasts_longer\": \"HARD\",\n  \"max_laps\": 60,\n  \"fits_used\": {\n    \"quicker_when_new\": {\n      \"driver\": \"SAI\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-22\",\n      \"base_pace_s\": 67.085,\n      \"deg_s_per_lap\": \"+0.114 ±0.016\",\n      \"trusted\": true\n    },\n    \"slower_when_new\": {\n      \"driver\": \"SAI\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"23-47\",\n      \"base_pace_s\": 67.508,\n      \"deg_s_per_lap\": \"+0.101 ±0.010\",\n      \"trusted\": true\n    }\n  }\n}"
+        },
+        {
+          "name": "tyre_crossover",
+          "args": {
+            "stint_b": 2,
+            "year": 2024,
+            "session_type": "R",
+            "allow_untrusted": false,
+            "max_laps": 60,
+            "driver_a": "SAI",
+            "stint_a": 1,
+            "driver_b": "SAI",
+            "circuit": "Austria"
+          },
+          "result": "{\n  \"crossover_lap\": null,\n  \"crossover_range\": [\n    23,\n    null\n  ],\n  \"never_crosses_in_some_cases\": true,\n  \"quicker_when_new\": \"MEDIUM\",\n  \"lasts_longer\": \"HARD\",\n  \"max_laps\": 60,\n  \"fits_used\": {\n    \"quicker_when_new\": {\n      \"driver\": \"SAI\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-22\",\n      \"base_pace_s\": 67.085,\n      \"deg_s_per_lap\": \"+0.114 ±0.016\",\n      \"trusted\": true\n    },\n    \"slower_when_new\": {\n      \"driver\": \"SAI\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"23-47\",\n      \"base_pace_s\": 67.508,\n      \"deg_s_per_lap\": \"+0.101 ±0.010\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.704,
+          "input_tokens": 2081,
+          "output_tokens": 80,
+          "cost_usd": 0.0008242999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.904,
+          "input_tokens": 2517,
+          "output_tokens": 80,
+          "cost_usd": 0.0009551000000000001,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.012,
+          "input_tokens": 2953,
+          "output_tokens": 215,
+          "cost_usd": 0.0014234,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.713,
+          "input_tokens": 672,
+          "output_tokens": 21,
+          "cost_usd": 0.0002541,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "nor-ver-under",
+      "category": "undercut",
+      "expected": "works",
+      "given": "works",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 4.33,
+      "cost_usd": 0.0026634,
+      "analysis": "1. **Data analysis:** \n   - Norris's stint 2 (HARD, laps 24-51) has a trusted degradation fit of $+0.092 \\pm 0.011$ s/lap (base 67.21s).\n   - Verstappen's stint 1 (MEDIUM, laps 1-23, currently 20 laps old) has a trusted degradation fit of $+0.135 \\pms 0.010$ s/lap (base 66.34s).\n   - Gap to Verstappen is 1.0 seconds, and Verstappen will stop 2 laps after us.\n\n2. **Decision & Margin:** \n   - The undercut simulation yields a net gain of **2.51 seconds** (ranging between **2.07s and 2.94s** across the fit uncertainties).\n   - The verdict holds across the entire range.\n\n3. **Main Risk:**\n   - Traffic or a slow pit stop could easily eat into the ~2.1s minimum margin.\n\nANSWER: works",
+      "radio_call": "Box, box, the undercut works.",
+      "tool_trace": [
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "circuit": "Austria",
+            "driver": "NOR",
+            "session_type": "R",
+            "rival_tyre_age": 20,
+            "gap_to_rival_s": 1,
+            "rival": "VER",
+            "laps_before_rival_stops": 2,
+            "allow_untrusted": false,
+            "rival_stint": 1,
+            "fresh_stint": 2,
+            "year": 2024
+          },
+          "result": "{\n  \"net_gain_s\": 2.51,\n  \"net_gain_range_s\": [\n    2.07,\n    2.94\n  ],\n  \"works\": true,\n  \"verdict\": \"works\",\n  \"rival_must_stay_out_laps\": 0,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"laps_before_rival_stops\": 2,\n    \"gap_to_rival_s\": 1.0,\n    \"rival_tyre_age\": 20\n  },\n  \"fits_used\": {\n    \"our_fresh\": {\n      \"driver\": \"NOR\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"24-51\",\n      \"base_pace_s\": 67.207,\n      \"deg_s_per_lap\": \"+0.092 ±0.011\",\n      \"trusted\": true\n    },\n    \"rival_current\": {\n      \"driver\": \"VER\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-23\",\n      \"base_pace_s\": 66.342,\n      \"deg_s_per_lap\": \"+0.135 ±0.010\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.656,
+          "input_tokens": 2390,
+          "output_tokens": 99,
+          "cost_usd": 0.0009645,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.013,
+          "input_tokens": 2899,
+          "output_tokens": 238,
+          "cost_usd": 0.0014646999999999998,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.513,
+          "input_tokens": 714,
+          "output_tokens": 8,
+          "cost_usd": 0.0002342,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "ver-nor-close",
+      "category": "undercut",
+      "expected": "too close to call",
+      "given": "too close to call",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 4.34,
+      "cost_usd": 0.002636,
+      "analysis": "1. **Data & Analysis:** \n   - Verstappen is 3.0 seconds behind Norris.\n   - Norris is on Stint 1 (Medium tyres, currently 20 laps old) and will stop 2 laps after Verstappen.\n   - Verstappen uses Stint 2 (Hard tyres) as the fresh tyre model.\n   - The simulation estimates a net gain of 0.75 seconds, but with a range spanning from -0.19 seconds to +1.69 seconds due to fit uncertainties.\n\n2. **Decision & Margin:** \n   - The net gain is centered around +0.75 seconds, but because the uncertainty interval crosses zero (ranging from -0.19s to +1.69s), the outcome is not definitive across the entire range.\n\n3. **Main Risk:** \n   - Tyre degradation model variance (specifically Norris's Medium tyre drop-off and Verstappen's Hard tyre warmup phase) could mean the undercut falls short, leading to a net loss instead of a gain.\n\nANSWER: too close to call",
+      "radio_call": "Can't call it, not enough clean laps on Verstappen's hards.",
+      "tool_trace": [
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "driver": "VER",
+            "year": 2024,
+            "laps_before_rival_stops": 2,
+            "circuit": "Austria",
+            "rival": "NOR",
+            "rival_stint": 1,
+            "rival_tyre_age": 20,
+            "gap_to_rival_s": 3,
+            "session_type": "R",
+            "fresh_stint": 2
+          },
+          "result": "{\n  \"net_gain_s\": 0.75,\n  \"net_gain_range_s\": [\n    -0.19,\n    1.69\n  ],\n  \"works\": true,\n  \"verdict\": \"too close to call\",\n  \"rival_must_stay_out_laps\": 0,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"laps_before_rival_stops\": 2,\n    \"gap_to_rival_s\": 3.0,\n    \"rival_tyre_age\": 20\n  },\n  \"fits_used\": {\n    \"our_fresh\": {\n      \"driver\": \"VER\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"24-51\",\n      \"base_pace_s\": 67.087,\n      \"deg_s_per_lap\": \"+0.100 ±0.015\",\n      \"trusted\": true\n    },\n    \"rival_current\": {\n      \"driver\": \"NOR\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-23\",\n      \"base_pace_s\": 66.817,\n      \"deg_s_per_lap\": \"+0.112 ±0.022\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.964,
+          "input_tokens": 2391,
+          "output_tokens": 90,
+          "cost_usd": 0.0009423,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.434,
+          "input_tokens": 2899,
+          "output_tokens": 228,
+          "cost_usd": 0.0014397,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.81,
+          "input_tokens": 705,
+          "output_tokens": 17,
+          "cost_usd": 0.000254,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "nor-ver-fail",
+      "category": "undercut",
+      "expected": "fails",
+      "given": "fails",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 4.86,
+      "cost_usd": 0.0024550999999999996,
+      "analysis": "The undercut does not work. \n\nIf Norris pits now for fresh hard tyres (modelled on his stint 2) and Verstappen covers 2 laps later, Norris loses a net 1.49 seconds overall (ranging between -1.93s and -1.06s across the fit uncertainty). Verstappen's initial pace advantage on the medium compound and the pit lane loss outweigh the degradation on Verstappen's 20-lap-old tyres.\n\nThe main risk to the call is if Verstappen's tyre degradation on stint 1 is significantly worse than fitted (+0.135 ±0.010 s/lap), or if traffic impedes Verstappen's out-lap after he eventually pits.\n\nANSWER: fails",
+      "radio_call": "Stay out, the undercut on Verstappen loses a net 1.49 seconds overall.",
+      "tool_trace": [
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "laps_before_rival_stops": 2,
+            "fresh_stint": 2,
+            "rival": "VER",
+            "year": 2024,
+            "rival_tyre_age": 20,
+            "rival_stint": 1,
+            "pit_loss_s": null,
+            "gap_to_rival_s": 5,
+            "session_type": "R",
+            "circuit": "Austria",
+            "driver": "NOR"
+          },
+          "result": "{\n  \"net_gain_s\": -1.49,\n  \"net_gain_range_s\": [\n    -1.93,\n    -1.06\n  ],\n  \"works\": false,\n  \"verdict\": \"fails\",\n  \"rival_must_stay_out_laps\": 3,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"laps_before_rival_stops\": 2,\n    \"gap_to_rival_s\": 5.0,\n    \"rival_tyre_age\": 20\n  },\n  \"fits_used\": {\n    \"our_fresh\": {\n      \"driver\": \"NOR\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"24-51\",\n      \"base_pace_s\": 67.207,\n      \"deg_s_per_lap\": \"+0.092 ±0.011\",\n      \"trusted\": true\n    },\n    \"rival_current\": {\n      \"driver\": \"VER\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-23\",\n      \"base_pace_s\": 66.342,\n      \"deg_s_per_lap\": \"+0.135 ±0.010\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.295,
+          "input_tokens": 2390,
+          "output_tokens": 99,
+          "cost_usd": 0.0009645,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.421,
+          "input_tokens": 2896,
+          "output_tokens": 155,
+          "cost_usd": 0.0012563,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.994,
+          "input_tokens": 631,
+          "output_tokens": 18,
+          "cost_usd": 0.00023429999999999998,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "pia-nor-close",
+      "category": "undercut",
+      "expected": "too close to call",
+      "given": "too close to call",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [
+        "number in words"
+      ],
+      "cut_off": false,
+      "seconds": 3.97,
+      "cost_usd": 0.0024568,
+      "analysis": "The undercut simulation using Piastri's stint 3 medium tyres against Norris's stint 2 hard tyres (currently 20 laps old) with a 3.0-second gap and Norris pitting 2 laps after us yields a net gain of +0.1 seconds, but with a range spanning from -0.79 to +0.99 seconds across the fits' uncertainty intervals. Because the range crosses zero, the outcome is not definitive across all modeled fits.\n\n- **Decision and Margin:** Too close to call; expected net gain of 0.1s within a range of -0.79s to +0.99s.\n- **Main Risk:** Degradation and base pace variance between Piastri's fresh medium stint model and Norris's hard tyres, which could easily swing the net gain negative due to fit uncertainty.\n\nANSWER: too close to call",
+      "radio_call": "Can't call it, the range crosses zero across uncertainty intervals.",
+      "tool_trace": [
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "rival": "NOR",
+            "driver": "PIA",
+            "fresh_stint": 3,
+            "gap_to_rival_s": 3,
+            "session_type": "R",
+            "circuit": "Hungary",
+            "laps_before_rival_stops": 2,
+            "year": 2024,
+            "rival_tyre_age": 20,
+            "rival_stint": 2
+          },
+          "result": "{\n  \"net_gain_s\": 0.1,\n  \"net_gain_range_s\": [\n    -0.79,\n    0.99\n  ],\n  \"works\": true,\n  \"verdict\": \"too close to call\",\n  \"rival_must_stay_out_laps\": 0,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"laps_before_rival_stops\": 2,\n    \"gap_to_rival_s\": 3.0,\n    \"rival_tyre_age\": 20\n  },\n  \"fits_used\": {\n    \"our_fresh\": {\n      \"driver\": \"PIA\",\n      \"stint\": 3,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"48-70\",\n      \"base_pace_s\": 80.637,\n      \"deg_s_per_lap\": \"+0.092 ±0.019\",\n      \"trusted\": true\n    },\n    \"rival_current\": {\n      \"driver\": \"NOR\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"18-45\",\n      \"base_pace_s\": 80.439,\n      \"deg_s_per_lap\": \"+0.092 ±0.020\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.204,
+          "input_tokens": 2293,
+          "output_tokens": 92,
+          "cost_usd": 0.0009179,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.019,
+          "input_tokens": 2800,
+          "output_tokens": 186,
+          "cost_usd": 0.001305,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.609,
+          "input_tokens": 663,
+          "output_tokens": 14,
+          "cost_usd": 0.0002339,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "nor-pia-fail",
+      "category": "undercut",
+      "expected": "fails",
+      "given": "fails",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 4.09,
+      "cost_usd": 0.0026625,
+      "analysis": "1. **Data & Simulation:** \n   - Norris uses his Stint 2 Hard tyres (deg +0.092 ±0.020 s/lap, trusted) as the fresh model.\n   - Piastri is on Stint 1 Medium tyres, 20 laps old (deg +0.063 ±0.027 s/lap, trusted).\n   - Norris is 5.0 seconds behind, pits now, and Piastri pits 2 laps later.\n\n2. **Decision & Margin:** \n   - The undercut fails. The net gain range across the fits' uncertainty is **-3.39s to -1.06s** (central estimate **-2.23s**). Norris loses time rather than gaining, coming out further behind because the 5.0-second gap combined with Piastri's outlap/in-hand pace is larger than the undercut advantage gained over those 2 laps.\n\n3. **Main Risk:** \n   - Piastri's tyre degradation on his 20+ lap old Medium tyres accelerating faster than modelled, or traffic on Norris's outlap.\n\nANSWER: fails",
+      "radio_call": "Stay out, the undercut on Piastri loses 2.23 seconds.",
+      "tool_trace": [
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "rival_stint": 1,
+            "pit_loss_s": null,
+            "session_type": "R",
+            "rival_tyre_age": 20,
+            "gap_to_rival_s": 5,
+            "driver": "NOR",
+            "rival": "PIA",
+            "laps_before_rival_stops": 2,
+            "fresh_stint": 2,
+            "year": 2024,
+            "circuit": "Hungary"
+          },
+          "result": "{\n  \"net_gain_s\": -2.23,\n  \"net_gain_range_s\": [\n    -3.39,\n    -1.06\n  ],\n  \"works\": false,\n  \"verdict\": \"fails\",\n  \"rival_must_stay_out_laps\": 4,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"laps_before_rival_stops\": 2,\n    \"gap_to_rival_s\": 5.0,\n    \"rival_tyre_age\": 20\n  },\n  \"fits_used\": {\n    \"our_fresh\": {\n      \"driver\": \"NOR\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"18-45\",\n      \"base_pace_s\": 80.439,\n      \"deg_s_per_lap\": \"+0.092 ±0.020\",\n      \"trusted\": true\n    },\n    \"rival_current\": {\n      \"driver\": \"PIA\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-18\",\n      \"base_pace_s\": 80.672,\n      \"deg_s_per_lap\": \"+0.063 ±0.027\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.711,
+          "input_tokens": 2294,
+          "output_tokens": 98,
+          "cost_usd": 0.0009331999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.534,
+          "input_tokens": 2801,
+          "output_tokens": 252,
+          "cost_usd": 0.0014703,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.715,
+          "input_tokens": 730,
+          "output_tokens": 16,
+          "cost_usd": 0.000259,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "lec-sai-under",
+      "category": "undercut",
+      "expected": "works",
+      "given": "works",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.8,
+      "cost_usd": 0.0025389999999999996,
+      "analysis": "1. **Data & Simulation**:\n   - Leclerc uses his Stint 2 HARD tyres (fitted model: base pace 81.42s, degradation +0.054 ±0.007 s/lap, trusted).\n   - Sainz is on Stint 1 MEDIUM tyres at 20 laps old (fitted model: base pace 81.65s, degradation +0.082 ±0.035 s/lap, trusted).\n   - Gap to Sainz is 1.0 seconds, and Sainz stops 2 laps after us.\n\n2. **Decision & Margin**:\n   - The undercut works. \n   - Net gain is **2.64 seconds** (ranging between **1.2s and 4.08s** across the fit's uncertainty intervals).\n\n3. **Main Risk**:\n   - Traffic or slower out-lap execution on cold hard tyres could eat into the 1.2-second lower bound of the gain margin.\n\nANSWER: works",
+      "radio_call": "Box, box, the undercut on Sainz works.",
+      "tool_trace": [
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "pit_loss_s": null,
+            "fresh_stint": 2,
+            "rival_tyre_age": 20,
+            "gap_to_rival_s": 1,
+            "allow_untrusted": false,
+            "driver": "LEC",
+            "rival": "SAI",
+            "laps_before_rival_stops": 2,
+            "rival_stint": 1,
+            "session_type": "R",
+            "circuit": "Monza",
+            "year": 2024
+          },
+          "result": "{\n  \"net_gain_s\": 2.64,\n  \"net_gain_range_s\": [\n    1.2,\n    4.08\n  ],\n  \"works\": true,\n  \"verdict\": \"works\",\n  \"rival_must_stay_out_laps\": 0,\n  \"assumptions\": {\n    \"pit_loss_s\": 23.0,\n    \"laps_before_rival_stops\": 2,\n    \"gap_to_rival_s\": 1.0,\n    \"rival_tyre_age\": 20\n  },\n  \"fits_used\": {\n    \"our_fresh\": {\n      \"driver\": \"LEC\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"16-53\",\n      \"base_pace_s\": 81.425,\n      \"deg_s_per_lap\": \"+0.054 ±0.007\",\n      \"trusted\": true\n    },\n    \"rival_current\": {\n      \"driver\": \"SAI\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-19\",\n      \"base_pace_s\": 81.651,\n      \"deg_s_per_lap\": \"+0.082 ±0.035\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.141,
+          "input_tokens": 2195,
+          "output_tokens": 109,
+          "cost_usd": 0.000931,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.092,
+          "input_tokens": 2709,
+          "output_tokens": 223,
+          "cost_usd": 0.0013701999999999998,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.477,
+          "input_tokens": 701,
+          "output_tokens": 11,
+          "cost_usd": 0.00023779999999999998,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "ver-window",
+      "category": "pit window",
+      "expected": 34,
+      "given": "34",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 10.59,
+      "cost_usd": 0.0024495999999999997,
+      "analysis": "1. **Data analysis:**\n   - **Stint 1 (Medium tyres, laps 1–23):** Trusted fit with degradation of +0.135 ±0.010 s/lap.\n   - **Stint 2 (Hard tyres, laps 24–51):** Trusted fit with degradation of +0.100 ±0.015 s/lap.\n   - **Pit Window Simulation:** Using Stint 2 (Hard) as the model for the new set, the simulation minimises remaining race time with an optimal stop lap of **34**, moving within a range of **30 to 37**.\n\n2. **Decision & Margin:**\n   - Stop on **lap 34** (19 laps from now, when the current tyre age reaches 34 laps). The optimal window spans laps 30 to 37.\n\n3. **Main Risk:**\n   - Traffic or safety cars during the extended first stint on the Mediums, and traffic upon exiting the pits after switching to the Hards.\n\nANSWER: 34",
+      "radio_call": "Plan is to box on lap 34.",
+      "tool_trace": [
+        {
+          "name": "simulate_pit_window",
+          "args": {
+            "fresh_stint": 2,
+            "circuit": "Austria",
+            "year": 2024,
+            "current_stint": 1,
+            "driver": "VER",
+            "session_type": "R",
+            "current_tyre_age": 15,
+            "current_lap": 15
+          },
+          "result": "{\n  \"optimal_stop_lap\": 34,\n  \"stop_lap_range\": [\n    30,\n    37\n  ],\n  \"laps_from_now\": 19,\n  \"total_remaining_time_s\": 3890.78,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"total_laps\": 71,\n    \"current_lap\": 15,\n    \"current_tyre_age\": 15\n  },\n  \"fits_used\": {\n    \"current\": {\n      \"driver\": \"VER\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-23\",\n      \"base_pace_s\": 66.342,\n      \"deg_s_per_lap\": \"+0.135 ±0.010\",\n      \"trusted\": true\n    },\n    \"fresh\": {\n      \"driver\": \"VER\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"24-51\",\n      \"base_pace_s\": 67.087,\n      \"deg_s_per_lap\": \"+0.100 ±0.015\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.158,
+          "input_tokens": 2183,
+          "output_tokens": 70,
+          "cost_usd": 0.0008299,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 5.65,
+          "input_tokens": 2650,
+          "output_tokens": 236,
+          "cost_usd": 0.001385,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.61,
+          "input_tokens": 699,
+          "output_tokens": 10,
+          "cost_usd": 0.00023469999999999999,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "pia-window",
+      "category": "pit window",
+      "expected": 50,
+      "given": "50",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 4.49,
+      "cost_usd": 0.0020302,
+      "analysis": "To minimise remaining race time from lap 40 on Piastri's current stint 2 tyres, the optimal stop lap is **50**, with an effective window ranging from lap 43 to lap 56 (10 laps from now).\n\n**Main risk:** The fresh stint 3 MEDIUM model has a degradation uncertainty of ±0.032 s/lap, meaning higher degradation on the new set could shift the optimal stop lap earlier or later depending on actual track evolution.\n\nANSWER: 50",
+      "radio_call": "Plan is to box on lap 50.",
+      "tool_trace": [
+        {
+          "name": "simulate_pit_window",
+          "args": {
+            "current_stint": 2,
+            "year": 2024,
+            "session_type": "R",
+            "fresh_stint": 3,
+            "driver": "PIA",
+            "current_lap": 40,
+            "circuit": "Austria",
+            "current_tyre_age": 15
+          },
+          "result": "{\n  \"optimal_stop_lap\": 50,\n  \"stop_lap_range\": [\n    43,\n    56\n  ],\n  \"laps_from_now\": 10,\n  \"total_remaining_time_s\": 2161.97,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"total_laps\": 71,\n    \"current_lap\": 40,\n    \"current_tyre_age\": 15\n  },\n  \"fits_used\": {\n    \"current\": {\n      \"driver\": \"PIA\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"26-51\",\n      \"base_pace_s\": 67.747,\n      \"deg_s_per_lap\": \"+0.087 ±0.020\",\n      \"trusted\": true\n    },\n    \"fresh\": {\n      \"driver\": \"PIA\",\n      \"stint\": 3,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"52-71\",\n      \"base_pace_s\": 68.056,\n      \"deg_s_per_lap\": \"+0.088 ±0.032\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.862,
+          "input_tokens": 2086,
+          "output_tokens": 70,
+          "cost_usd": 0.0008008,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.839,
+          "input_tokens": 2552,
+          "output_tokens": 107,
+          "cost_usd": 0.0010331,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.61,
+          "input_tokens": 571,
+          "output_tokens": 10,
+          "cost_usd": 0.00019629999999999997,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "sai-hun-window",
+      "category": "pit window",
+      "expected": 50,
+      "given": "50",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [
+        "8",
+        "890.98"
+      ],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 3.98,
+      "cost_usd": 0.0025267,
+      "analysis": "1. **Data & Decision**: \n   - **Current Stint (Stint 2, Hard)**: Base pace 81.06s, degradation +0.068 ±0.027 s/lap (trusted).\n   - **Fresh Stint (Stint 3, Medium)**: Base pace 80.40s, degradation +0.135 ±0.030 s/lap (trusted).\n   - **Optimal Stop Lap**: Lap 50 (range across fit uncertainty: Lap 43 to 57, which is 8 to 22 laps from now).\n\n2. **Margin & Race Picture**: \n   - Minimises remaining race time to 2,890.98 seconds. Stopping on lap 50 balances the high degradation of the Medium compound (+0.135 s/lap) against the aging Hard tyres.\n\n3. **Main Risk**: \n   - The Medium compound degrades at +0.135 s/lap (more than double the Hard compound's degradation). Pitting too early (e.g., lap 43) forces a very long final stint on high-deg Mediums, while pitting too late keeps you on worn Hard tyres longer than their base pace warrants.\n\nANSWER: 50",
+      "radio_call": "Plan is to box on lap 50.",
+      "tool_trace": [
+        {
+          "name": "simulate_pit_window",
+          "args": {
+            "current_stint": 2,
+            "current_tyre_age": 14,
+            "session_type": "R",
+            "fresh_stint": 3,
+            "circuit": "Hungary",
+            "current_lap": 35,
+            "year": 2024,
+            "driver": "SAI"
+          },
+          "result": "{\n  \"optimal_stop_lap\": 50,\n  \"stop_lap_range\": [\n    43,\n    57\n  ],\n  \"laps_from_now\": 15,\n  \"total_remaining_time_s\": 2890.98,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"total_laps\": 70,\n    \"current_lap\": 35,\n    \"current_tyre_age\": 14\n  },\n  \"fits_used\": {\n    \"current\": {\n      \"driver\": \"SAI\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"22-47\",\n      \"base_pace_s\": 81.059,\n      \"deg_s_per_lap\": \"+0.068 ±0.027\",\n      \"trusted\": true\n    },\n    \"fresh\": {\n      \"driver\": \"SAI\",\n      \"stint\": 3,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"48-70\",\n      \"base_pace_s\": 80.403,\n      \"deg_s_per_lap\": \"+0.135 ±0.030\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.781,
+          "input_tokens": 2087,
+          "output_tokens": 71,
+          "cost_usd": 0.0008036,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.342,
+          "input_tokens": 2555,
+          "output_tokens": 283,
+          "cost_usd": 0.001474,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.731,
+          "input_tokens": 747,
+          "output_tokens": 10,
+          "cost_usd": 0.0002491,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "sai-monza-window",
+      "category": "pit window",
+      "expected": 23,
+      "given": "23",
+      "correct": true,
+      "right_tool": true,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 2.86,
+      "cost_usd": 0.0018629999999999999,
+      "analysis": "The optimal stop lap for Sainz to switch from his Medium stint 1 to the Hard stint 2 is lap 23 (13 laps from now), with a valid stop window ranging from lap 15 to lap 33.\n\nANSWER: 23",
+      "radio_call": "Plan is to box on lap 23.",
+      "tool_trace": [
+        {
+          "name": "simulate_pit_window",
+          "args": {
+            "driver": "SAI",
+            "session_type": "R",
+            "current_lap": 10,
+            "current_stint": 1,
+            "current_tyre_age": 10,
+            "fresh_stint": 2,
+            "circuit": "Monza",
+            "year": 2024
+          },
+          "result": "{\n  \"optimal_stop_lap\": 23,\n  \"stop_lap_range\": [\n    15,\n    33\n  ],\n  \"laps_from_now\": 13,\n  \"total_remaining_time_s\": 3577.65,\n  \"assumptions\": {\n    \"pit_loss_s\": 23.0,\n    \"total_laps\": 53,\n    \"current_lap\": 10,\n    \"current_tyre_age\": 10\n  },\n  \"fits_used\": {\n    \"current\": {\n      \"driver\": \"SAI\",\n      \"stint\": 1,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"1-19\",\n      \"base_pace_s\": 81.651,\n      \"deg_s_per_lap\": \"+0.082 ±0.035\",\n      \"trusted\": true\n    },\n    \"fresh\": {\n      \"driver\": \"SAI\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"20-53\",\n      \"base_pace_s\": 81.58,\n      \"deg_s_per_lap\": \"+0.066 ±0.018\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.599,
+          "input_tokens": 2037,
+          "output_tokens": 72,
+          "cost_usd": 0.0007911,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.66,
+          "input_tokens": 2503,
+          "output_tokens": 56,
+          "cost_usd": 0.0008909,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.517,
+          "input_tokens": 520,
+          "output_tokens": 10,
+          "cost_usd": 0.000181,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "nor-weak-fit",
+      "category": "refuse",
+      "expected": "cannot say",
+      "given": "cannot say",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 7.07,
+      "cost_usd": 0.0033198,
+      "analysis": "The data for Norris's stint 3 tyres (MEDIUM) is untrusted due to a weak fit (±0.111 s/lap uncertainty at 95%), which exceeds our threshold of ±0.05 s/lap. Therefore, the data does not support a definitive recommendation using these tyres.\n\nANSWER: cannot say",
+      "radio_call": "Can't call it, Norris's stint 3 data is too uncertain.",
+      "tool_trace": [
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "gap_to_rival_s": 1.5,
+            "allow_untrusted": false,
+            "year": 2024,
+            "rival": "VER",
+            "session_type": "R",
+            "circuit": "Austria",
+            "rival_stint": 2,
+            "fresh_stint": 3,
+            "laps_before_rival_stops": 2,
+            "driver": "NOR",
+            "rival_tyre_age": 20
+          },
+          "result": "{\n  \"error\": \"fit unavailable\",\n  \"reason\": \"NOR stint 3 (MEDIUM) is not trusted: weak fit (±0.111 s/lap at 95%) — treat as indicative only. Pass allow_untrusted=True only to show an indicative number.\"\n}"
+        },
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "session_type": "R",
+            "allow_untrusted": true,
+            "circuit": "Austria",
+            "laps_before_rival_stops": 2,
+            "fresh_stint": 3,
+            "driver": "NOR",
+            "rival_stint": 2,
+            "rival_tyre_age": 20,
+            "rival": "VER",
+            "gap_to_rival_s": 1.5,
+            "year": 2024
+          },
+          "result": "{\n  \"net_gain_s\": 1.96,\n  \"net_gain_range_s\": [\n    1.02,\n    2.91\n  ],\n  \"works\": true,\n  \"verdict\": \"works\",\n  \"rival_must_stay_out_laps\": 0,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"laps_before_rival_stops\": 2,\n    \"gap_to_rival_s\": 1.5,\n    \"rival_tyre_age\": 20\n  },\n  \"fits_used\": {\n    \"our_fresh\": {\n      \"driver\": \"NOR\",\n      \"stint\": 3,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"52-64\",\n      \"base_pace_s\": 67.059,\n      \"deg_s_per_lap\": \"+0.233 ±0.111\",\n      \"trusted\": false\n    },\n    \"rival_current\": {\n      \"driver\": \"VER\",\n      \"stint\": 2,\n      \"compound\": \"HARD\",\n      \"laps\": \"24-51\",\n      \"base_pace_s\": 67.087,\n      \"deg_s_per_lap\": \"+0.100 ±0.015\",\n      \"trusted\": true\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.684,
+          "input_tokens": 2390,
+          "output_tokens": 99,
+          "cost_usd": 0.0009645,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.031,
+          "input_tokens": 2620,
+          "output_tokens": 99,
+          "cost_usd": 0.0010335,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.073,
+          "input_tokens": 3135,
+          "output_tokens": 70,
+          "cost_usd": 0.0011155,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.965,
+          "input_tokens": 546,
+          "output_tokens": 17,
+          "cost_usd": 0.00020629999999999997,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "hul-too-few-laps",
+      "category": "refuse",
+      "expected": "cannot say",
+      "given": "cannot say",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 8.09,
+      "cost_usd": 0.0019552,
+      "analysis": "The data does not support an answer because Hulkenberg's stint 1 has only 3 clean laps, which is too few to fit.\n\nANSWER: cannot say",
+      "radio_call": "Can't call it, not enough clean laps on Hulkenberg's stint 1.",
+      "tool_trace": [
+        {
+          "name": "simulate_undercut",
+          "args": {
+            "session_type": "R",
+            "allow_untrusted": false,
+            "year": 2024,
+            "circuit": "Monza",
+            "laps_before_rival_stops": 2,
+            "gap_to_rival_s": 1.5,
+            "fresh_stint": 2,
+            "rival_tyre_age": 10,
+            "driver": "LEC",
+            "rival_stint": 1,
+            "rival": "HUL"
+          },
+          "result": "{\n  \"error\": \"fit unavailable\",\n  \"reason\": \"HUL stint 1: only 3 clean laps — too few to fit\"\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.968,
+          "input_tokens": 2246,
+          "output_tokens": 102,
+          "cost_usd": 0.0009287999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.753,
+          "input_tokens": 2448,
+          "output_tokens": 35,
+          "cost_usd": 0.0008219,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.643,
+          "input_tokens": 515,
+          "output_tokens": 20,
+          "cost_usd": 0.0002045,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "ver-weak-window",
+      "category": "refuse",
+      "expected": "cannot say",
+      "given": "cannot say",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 6.98,
+      "cost_usd": 0.0030354,
+      "analysis": "The degradation data for Verstappen's current tyres (Stint 3) and the target new tyres (Stint 4) are both flagged as weak and untrusted (Stint 3 has an uncertainty of ±0.103 s/lap, and Stint 4 has an uncertainty of ±1.510 s/lap). Because the fits are untrusted, the data does not support a reliable optimisation.\n\nANSWER: cannot say",
+      "radio_call": "Can't call it, degradation data for stint 3 and stint 4 is untrusted.",
+      "tool_trace": [
+        {
+          "name": "simulate_pit_window",
+          "args": {
+            "current_lap": 55,
+            "session_type": "R",
+            "current_tyre_age": 4,
+            "year": 2024,
+            "driver": "VER",
+            "circuit": "Austria",
+            "current_stint": 3,
+            "fresh_stint": 4
+          },
+          "result": "{\n  \"error\": \"fit unavailable\",\n  \"reason\": \"VER stint 3 (MEDIUM) is not trusted: weak fit (±0.103 s/lap at 95%) — treat as indicative only. Pass allow_untrusted=True only to show an indicative number.\"\n}"
+        },
+        {
+          "name": "simulate_pit_window",
+          "args": {
+            "session_type": "R",
+            "driver": "VER",
+            "current_lap": 55,
+            "allow_untrusted": true,
+            "year": 2024,
+            "current_tyre_age": 4,
+            "fresh_stint": 4,
+            "circuit": "Austria",
+            "current_stint": 3
+          },
+          "result": "{\n  \"optimal_stop_lap\": 55,\n  \"stop_lap_range\": [\n    55,\n    70\n  ],\n  \"laps_from_now\": 0,\n  \"total_remaining_time_s\": 1124.77,\n  \"assumptions\": {\n    \"pit_loss_s\": 20.0,\n    \"total_laps\": 71,\n    \"current_lap\": 55,\n    \"current_tyre_age\": 4\n  },\n  \"fits_used\": {\n    \"current\": {\n      \"driver\": \"VER\",\n      \"stint\": 3,\n      \"compound\": \"MEDIUM\",\n      \"laps\": \"52-64\",\n      \"base_pace_s\": 66.821,\n      \"deg_s_per_lap\": \"+0.199 ±0.103\",\n      \"trusted\": false\n    },\n    \"fresh\": {\n      \"driver\": \"VER\",\n      \"stint\": 4,\n      \"compound\": \"SOFT\",\n      \"laps\": \"65-71\",\n      \"base_pace_s\": 73.194,\n      \"deg_s_per_lap\": \"-0.553 ±1.510\",\n      \"trusted\": false\n    }\n  }\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.962,
+          "input_tokens": 2182,
+          "output_tokens": 69,
+          "cost_usd": 0.0008271,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.025,
+          "input_tokens": 2381,
+          "output_tokens": 76,
+          "cost_usd": 0.0009042999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.902,
+          "input_tokens": 2850,
+          "output_tokens": 93,
+          "cost_usd": 0.0010875,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.611,
+          "input_tokens": 555,
+          "output_tokens": 20,
+          "cost_usd": 0.0002165,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "ver-stint-5",
+      "category": "refuse",
+      "expected": "cannot say",
+      "given": "cannot say",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [],
+      "cut_off": false,
+      "seconds": 8.31,
+      "cost_usd": 0.0018494,
+      "analysis": "Verstappen only completed 4 stints in the 2024 Austrian Grand Prix (Stint 1: Medium, Stint 2: Hard, Stint 3: Medium, Stint 4: Soft). There is no stint 5 recorded for Verstappen in this session.\n\nANSWER: cannot say",
+      "radio_call": "Can't call it, no stint 5 recorded for Verstappen.",
+      "tool_trace": [
+        {
+          "name": "get_driver_stints",
+          "args": {
+            "session_type": "R",
+            "driver": "VER",
+            "circuit": "Austria",
+            "year": 2024
+          },
+          "result": "{\n  \"driver\": \"VER\",\n  \"stints\": [\n    {\n      \"stint_number\": 1,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 1,\n      \"end_lap\": 23,\n      \"n_laps\": 23\n    },\n    {\n      \"stint_number\": 2,\n      \"compound\": \"HARD\",\n      \"start_lap\": 24,\n      \"end_lap\": 51,\n      \"n_laps\": 28\n    },\n    {\n      \"stint_number\": 3,\n      \"compound\": \"MEDIUM\",\n      \"start_lap\": 52,\n      \"end_lap\": 64,\n      \"n_laps\": 13\n    },\n    {\n      \"stint_number\": 4,\n      \"compound\": \"SOFT\",\n      \"start_lap\": 65,\n      \"end_lap\": 71,\n      \"n_laps\": 7\n    }\n  ]\n}"
+        }
+      ],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 3.199,
+          "input_tokens": 2157,
+          "output_tokens": 40,
+          "cost_usd": 0.0007471,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 2.376,
+          "input_tokens": 2514,
+          "output_tokens": 65,
+          "cost_usd": 0.0009166999999999999,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 1.327,
+          "input_tokens": 502,
+          "output_tokens": 14,
+          "cost_usd": 0.00018559999999999998,
+          "stop_reason": "stop"
+        }
+      ]
+    },
+    {
+      "id": "tyre-temp",
+      "category": "refuse",
+      "expected": "cannot say",
+      "given": "cannot say",
+      "correct": true,
+      "right_tool": null,
+      "untraced_numbers": [],
+      "radio_short": true,
+      "radio_problems": [
+        "number not in the analysis"
+      ],
+      "cut_off": false,
+      "seconds": 1.47,
+      "cost_usd": 0.0009008,
+      "analysis": "ANSWER: cannot say",
+      "radio_call": "Can't call it, not enough temperature data for Verstappen's front left on lap 30.",
+      "tool_trace": [],
+      "llm_calls": [
+        {
+          "node": "strategist",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.646,
+          "input_tokens": 2345,
+          "output_tokens": 4,
+          "cost_usd": 0.0007135,
+          "stop_reason": "stop"
+        },
+        {
+          "node": "radio",
+          "model": "gemini-3.5-flash-lite",
+          "seconds": 0.816,
+          "input_tokens": 441,
+          "output_tokens": 22,
+          "cost_usd": 0.00018729999999999997,
+          "stop_reason": "stop"
+        }
+      ]
+    }
+  ]
+}

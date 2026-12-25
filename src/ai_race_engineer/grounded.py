@@ -72,7 +72,7 @@ def stint_fit(
     if not stint.trusted and not allow_untrusted:
         raise FitUnavailable(
             f"{analysis.driver} stint {stint_number} ({stint.compound}) is not trusted: "
-            f"{stint.note}. Pass allow_untrusted=True only to show an indicative number."
+            f"{stint.note}. No strategy call can be based on it."
         )
     ref = StintRef(
         driver=analysis.driver,
@@ -206,11 +206,22 @@ def crossover(
         compound_crossover_lap(f, s, max_laps=max_laps)
         for f, s in product(_ends(faster), _ends(slower))
     ]
-    found = [e for e in ends if e is not None]
+    found = [e for e in [lap, *ends] if e is not None]
+    never = None in ends
+    if lap is None:
+        summary = (
+            f"On the best estimate the {slow_ref.compound} never becomes quicker overall "
+            f"within {max_laps} laps."
+        )
+    else:
+        slower = slow_ref.compound
+        summary = f"On the best estimate the {slower} becomes quicker overall after {lap} laps."
     return {
+        "summary": summary,
         "crossover_lap": lap,
-        "crossover_range": [min(found), max(found)] if found else None,
-        "never_crosses_in_some_cases": len(found) < len(ends),
+        # An open upper end (None) means some cases do not cross within max_laps.
+        "crossover_range": [min(found), None if never else max(found)] if found else None,
+        "never_crosses_in_some_cases": never,
         "quicker_when_new": fast_ref.compound,
         "lasts_longer": slow_ref.compound,
         "max_laps": max_laps,

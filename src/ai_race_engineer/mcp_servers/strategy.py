@@ -6,12 +6,14 @@ be typed in by the LLM from an earlier tool result, which invited transcription 
 threw away whether the fit could be trusted (see ``ai_race_engineer.grounded``).
 
 Each answer comes with a range computed across the 95% intervals of the fits it used, the
-fits themselves, and the assumptions (pit loss, gap). Untrusted fits are refused unless
-``allow_untrusted`` is set, and the refusal says why.
+fits themselves, and the assumptions (pit loss, gap). Untrusted fits are always refused, with the
+reason. There is no override here: an LLM given one used it and reported the result as a call.
 
 Run directly:
     uv run python -m ai_race_engineer.mcp_servers.strategy
 """
+
+import logging
 
 from mcp.server.fastmcp import FastMCP
 
@@ -21,6 +23,8 @@ from ai_race_engineer.data.session import cached_session, race_distance_laps, se
 from ai_race_engineer.strategy_report import pit_loss_for
 
 mcp = FastMCP("race-strategy")
+
+CROSSOVER_MAX_LAPS = 60  # fixed, so the agent cannot shorten the search and miss the answer
 
 
 def _analysis(year: int, circuit: str, driver: str, session_type: str):
@@ -51,14 +55,13 @@ def tyre_crossover(
     stint_a: int,
     driver_b: str,
     stint_b: int,
-    max_laps: int = 60,
-    allow_untrusted: bool = False,
     session_type: str = "R",
 ) -> dict:
     """Stint length past which the compound that is slower when new becomes quicker overall.
 
     Compares two fitted stints, e.g. VER stint 1 (MEDIUM) against VER stint 2 (HARD). Get the
-    stint numbers from ``get_degradation`` first.
+    stint numbers from ``get_degradation`` first. ``summary`` states the best estimate in words;
+    the ends of ``crossover_range`` are not estimates.
     """
     return _safely(
         lambda: grounded.crossover(
@@ -66,8 +69,7 @@ def tyre_crossover(
             stint_a,
             _analysis(year, circuit, driver_b, session_type),
             stint_b,
-            max_laps=max_laps,
-            allow_untrusted=allow_untrusted,
+            max_laps=CROSSOVER_MAX_LAPS,
         )
     )
 
@@ -84,7 +86,6 @@ def simulate_undercut(
     gap_to_rival_s: float,
     laps_before_rival_stops: int = 2,
     pit_loss_s: float | None = None,
-    allow_untrusted: bool = False,
     session_type: str = "R",
 ) -> dict:
     """Would an undercut on ``rival`` work? We box now, the rival boxes a few laps later.
@@ -110,7 +111,6 @@ def simulate_undercut(
             gap_to_rival_s=gap_to_rival_s,
             pit_loss_s=_pit_loss(session, pit_loss_s),
             laps_before_rival_stops=laps_before_rival_stops,
-            allow_untrusted=allow_untrusted,
         )
     )
 
@@ -125,7 +125,6 @@ def simulate_pit_window(
     current_lap: int,
     current_tyre_age: int,
     pit_loss_s: float | None = None,
-    allow_untrusted: bool = False,
     session_type: str = "R",
 ) -> dict:
     """The stop lap that minimises remaining race time, with the range it moves across.
@@ -145,12 +144,12 @@ def simulate_pit_window(
             current_tyre_age=current_tyre_age,
             total_laps=race_distance_laps(session),
             pit_loss_s=_pit_loss(session, pit_loss_s),
-            allow_untrusted=allow_untrusted,
         )
     )
 
 
 def main() -> None:
+    logging.disable(logging.INFO)
     mcp.run(transport="stdio")
 
 

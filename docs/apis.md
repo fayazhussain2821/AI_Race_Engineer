@@ -4,20 +4,17 @@ Everything this project touches, what it costs, and whether it's actually requir
 
 ## Required for v1
 
-### 1. Anthropic API - the reasoning layer
+### 1. An LLM provider - only for the agent
 
-The only service you must pay for.
+The analysis, strategy and plot commands need no LLM. The agent needs one key, and the model names in
+`.env` decide which provider is used:
 
-- **Key:** `ANTHROPIC_API_KEY` (from [platform.claude.com](https://platform.claude.com/))
-- **Client:** `langchain-anthropic`
-- **Models used:**
-  | Node | Model | Why |
-  |---|---|---|
-  | strategist, debrief | `claude-opus-5` | Deep reasoning; latency is acceptable in the slow loop |
-  | radio, router | `claude-haiku-4-5` | Fast and cheap; these are compression/classification, not reasoning |
-- **Cost control:** set `output_config={"effort": "low"}` on radio/router, `"high"` on strategy.
-  Enable prompt caching for the system prompt and the static circuit context - the race context
-  is re-sent every turn, so caching is the single biggest cost lever here.
+| Provider | Key | Models | Cost |
+|---|---|---|---|
+| Google Gemini | `GOOGLE_API_KEY` ([AI Studio](https://aistudio.google.com/apikey)) | `gemini-3.5-flash-lite` (used for the published results), `gemini-3.8-flash` | Free tier with limits |
+| Anthropic Claude | `ANTHROPIC_API_KEY` ([Console](https://platform.claude.com/)) | `claude-opus-5`, `claude-haiku-4-5` (the defaults) | Paid |
+
+Google's terms require the paid tier for apps offered to users in the EEA, Switzerland or the UK.
 
 ### 2. FastF1 - telemetry and timing
 

@@ -1,8 +1,10 @@
 """Wiring: MCP servers → LangChain tools → LangGraph → a radio call."""
 
 import sys
+import time
 
 from ai_race_engineer.graph import build_graph
+from ai_race_engineer.usage import total_cost
 
 
 def mcp_server_config() -> dict:
@@ -38,6 +40,7 @@ async def ask(
     race_context: str = "",
     alerts: list[str] | None = None,
     tools: list | None = None,
+    answer_format: str = "",
 ) -> dict:
     """Put a question to the race engineer.
 
@@ -47,36 +50,48 @@ async def ask(
         alerts: Deterministic fast-loop alerts, already verified.
         tools: Pre-loaded tools. Loads them if omitted — pass them in when asking
             repeatedly, so the MCP servers aren't relaunched each time.
+        answer_format: Extra instruction on how to end the analysis. Only the strategist
+            sees it; the evaluation uses it to make answers easy to score.
 
     Returns:
-        ``{"radio_call": str, "analysis": str, "tool_calls": list[str]}``
+        ``radio_call`` and ``analysis`` (text), ``tool_calls`` (names, in order),
+        ``tool_trace`` (name, args and result of each call), ``llm_calls`` (see ``usage.py``),
+        ``seconds`` for the whole answer, and ``cost_usd``.
     """
-    from langchain_core.messages import HumanMessage
+    from langchain_core.messages import HumanMessage, ToolMessage
 
     if tools is None:
         tools = await load_tools()
 
     graph = build_graph(tools)
+    start = time.perf_counter()
     result = await graph.ainvoke(
         {
-            "messages": [HumanMessage(content=question)],
+            "messages": [HumanMessage(content=f"{question}\n\n{answer_format}".strip())],
+            "question": question,
             "race_context": race_context,
             "alerts": alerts or [],
             "radio_call": "",
+            "sent_back": False,
+            "llm_calls": [],
         }
     )
+    seconds = time.perf_counter() - start
 
-    tool_calls: list[str] = []
-    analysis = ""
-    for message in result["messages"]:
-        for call in getattr(message, "tool_calls", None) or []:
-            tool_calls.append(call["name"])
-        if getattr(message, "content", None) and not getattr(message, "tool_calls", None):
-            if isinstance(message.content, str) and message.content.strip():
-                analysis = message.content
+    results = {m.tool_call_id: m.text for m in result["messages"] if isinstance(m, ToolMessage)}
+    trace = [
+        {"name": call["name"], "args": call["args"], "result": results.get(call["id"], "")}
+        for message in result["messages"]
+        for call in getattr(message, "tool_calls", None) or []
+    ]
 
     return {
-        "radio_call": result.get("radio_call", ""),
-        "analysis": analysis,
-        "tool_calls": tool_calls,
+        "radio_call": result["radio_call"],
+        "analysis": result["messages"][-1].text,
+        "tool_calls": [t["name"] for t in trace],
+        "tool_trace": trace,
+        "llm_calls": result["llm_calls"],
+        "sent_back": result["sent_back"],
+        "seconds": round(seconds, 2),
+        "cost_usd": total_cost(result["llm_calls"]),
     }
