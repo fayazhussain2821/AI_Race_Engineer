@@ -1,5 +1,7 @@
 # AI Race Engineer
 
+[![tests](https://github.com/fayazhussain2821/AI_Race_Engineer/actions/workflows/tests.yml/badge.svg)](https://github.com/fayazhussain2821/AI_Race_Engineer/actions/workflows/tests.yml)
+
 Ask a question about a Formula 1 race. An AI agent looks up the real timing data, calculates tyre
 wear and pit strategy, and answers like a race engineer on the radio.
 
